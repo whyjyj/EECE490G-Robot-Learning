@@ -1,0 +1,1 @@
+act_plus_d256_cos_200_t4pose_t9rule300_near_rec5_rec6t9_ep27_s1_serverC replan 20: 498 / 500 / 494 / 500 = 1992 | t9 200/200

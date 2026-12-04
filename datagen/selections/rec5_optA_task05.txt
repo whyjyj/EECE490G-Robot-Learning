@@ -1,0 +1,4 @@
+/path/to/data2/piper_gen/rec_v5/task05/episode_0400.npz
+/path/to/data2/piper_gen/rec_v5/task05/episode_0700.npz
+/path/to/data2/piper_gen/rec_v5/task05/episode_0701.npz
+/path/to/data2/piper_gen/rec_v5/task05/episode_0800.npz

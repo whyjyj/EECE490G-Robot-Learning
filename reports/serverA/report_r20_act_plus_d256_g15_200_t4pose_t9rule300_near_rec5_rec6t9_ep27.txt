@@ -1,0 +1,2 @@
+act_plus_d256_g15_200_t4pose_t9rule300_near_rec5_rec6t9_ep27 replan 10: 495 / 492 / 492 / 495 = 1974 | t9 190/200
+act_plus_d256_g15_200_t4pose_t9rule300_near_rec5_rec6t9_ep27 replan 20: 496 / 499 / 496 / 498 = 1989 | t9 198/200

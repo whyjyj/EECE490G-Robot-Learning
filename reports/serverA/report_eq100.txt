@@ -1,0 +1,53 @@
+Wed Dec  2 10:35:34 PM KST 2026
+act_plus_d256_dino_100 replan 10: 476 / 475 / 458 / 473 = 1882 | t9 154/200
+act_plus_d256_dino_100 replan 20: 478 / 482 / 461 / 480 = 1901 | t9 158/200
+== replan 10
+   9                38                 2                 4                 3                 0                 3                 0
+ all               473                 2                 8                 7                 2                 7                 1
+   9                39                 1                 1                 5                 1                 2                 1
+ all               473                 1                 1                 6                 6                12                 1
+   9                40                 0                 3                 3                 3                 1                 0
+ all               459                 0                 3                13                13                12                 0
+   9                37                 0                 0                 6                 3                 4                 0
+ all               472                 0                 0                 6                 7                15                 0
+act_plus_d256_dino_100: near scenes (< 10 cm): tasks 0-4 191/215, t9 15/21 | other scenes: tasks 0-4 750/785, t9 139/179
+act_plus_d256_dino_100: hard scenes, successes of tasks 0-4: seed 42 ep 6: 5/5, seed 42 ep 8: 3/5, seed 202 ep 17: 1/5, seed 202 ep 38: 0/5, seed 202 ep 42: 4/5
+== replan 20
+   9                36                 0                 1                 7                 1                 5                 0
+ all               477                 0                 1                15                 1                 6                 0
+   9                40                 1                 1                 5                 1                 2                 0
+ all               482                 1                 1                 7                 3                 6                 0
+   9                40                 0                 1                 5                 0                 4                 0
+ all               461                 0                 1                16                 6                16                 0
+   9                40                 1                 0                 4                 1                 4                 0
+ all               480                 1                 0                 5                 2                12                 0
+act_plus_d256_dino_100: near scenes (< 10 cm): tasks 0-4 190/215, t9 14/21 | other scenes: tasks 0-4 765/785, t9 142/179
+act_plus_d256_dino_100: hard scenes, successes of tasks 0-4: seed 42 ep 6: 5/5, seed 42 ep 8: 3/5, seed 202 ep 17: 0/5, seed 202 ep 38: 0/5, seed 202 ep 42: 5/5
+[gl_select] headless environment detected -> MUJOCO_GL=egl
+bins (m): [(0, 0.1), (0.1, 0.15), (0.15, 0.2), (0.2, 0.3), (0.3, 9)]
+act_plus_d256_dino_100 15/21 29/39 23/39 37/45 50/56 | total 154 {'success': 154, 'wrong_object': 3, 'no_close': 8, 'missed_far': 17, 'lifted_not_placed': 10, 'missed_near': 7, 'placed_not_stable': 1}
+== replan 10
+   9                35                 1                 7                 3                 2                 2                 0
+ all               434                 3                11                 7                17                28                 0
+   9                36                 0                 5                 3                 3                 3                 0
+ all               435                 0                 5                 3                25                31                 1
+   9                40                 0                 3                 4                 2                 1                 0
+ all               430                 2                 5                12                17                34                 0
+   9                39                 1                 4                 3                 1                 2                 0
+ all               444                 1                 4                 5                11                35                 0
+act_hires_d256_aug_100: near scenes (< 10 cm): tasks 0-4 155/215, t9 11/21 | other scenes: tasks 0-4 672/785, t9 139/179
+act_hires_d256_aug_100: hard scenes, successes of tasks 0-4: seed 42 ep 6: 2/5, seed 42 ep 8: 3/5, seed 202 ep 17: 0/5, seed 202 ep 38: 0/5, seed 202 ep 42: 0/5
+== replan 20
+   9                38                 1                 3                 5                 2                 1                 0
+ all               441                 2                 6                10                 7                34                 0
+   9                38                 0                 2                 6                 2                 2                 0
+ all               458                 0                 2                 6                 3                31                 0
+   9                41                 1                 2                 3                 2                 1                 0
+ all               436                 3                 2                 9                10                40                 0
+   9                41                 1                 1                 2                 2                 3                 0
+ all               454                 1                 3                 2                 6                33                 1
+act_hires_d256_aug_100: near scenes (< 10 cm): tasks 0-4 161/215, t9 13/21 | other scenes: tasks 0-4 702/785, t9 145/179
+act_hires_d256_aug_100: hard scenes, successes of tasks 0-4: seed 42 ep 6: 2/5, seed 42 ep 8: 2/5, seed 202 ep 17: 0/5, seed 202 ep 38: 1/5, seed 202 ep 42: 0/5
+[gl_select] headless environment detected -> MUJOCO_GL=egl
+bins (m): [(0, 0.1), (0.1, 0.15), (0.15, 0.2), (0.2, 0.3), (0.3, 9)]
+act_hires_d256_aug_100 11/21 22/39 29/39 33/45 55/56 | total 150 {'success': 150, 'missed_near': 8, 'missed_far': 13, 'no_close': 19, 'wrong_object': 2, 'lifted_not_placed': 8}

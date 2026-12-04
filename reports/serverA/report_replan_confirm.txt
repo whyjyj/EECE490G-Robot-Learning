@@ -1,0 +1,10 @@
+Wed Dec  2 08:05:56 PM KST 2026
+act_plus_d256_200_t4pose_t9rule_snap_e23 replan 10: 486 / 490 / 478 / 490 = 1944 | t9 171/200
+act_plus_d256_200_t4pose_t9rule_snap_e23 replan 15: 484 / 494 / 476 / 493 = 1947 | t9 173/200
+act_plus_d256_200_t4pose_t9rule_snap_e23 replan 20: 483 / 494 / 478 / 492 = 1947 | t9 175/200
+act_plus_d256_200 replan 10: 482 / 489 / 473 / 490 = 1934 | t9 159/200
+act_plus_d256_200 replan 15: 480 / 490 / 476 / 491 = 1937 | t9 162/200
+act_plus_d256_200 replan 20: 482 / 493 / 479 / 493 = 1947 | t9 170/200
+act_plus_d256_200_ep27 replan 10: 481 / 487 / 470 / 493 = 1931 | t9 167/200
+act_plus_d256_200_ep27 replan 15: 480 / 490 / 473 / 491 = 1934 | t9 167/200
+act_plus_d256_200_ep27 replan 20: 484 / 489 / 475 / 488 = 1936 | t9 170/200

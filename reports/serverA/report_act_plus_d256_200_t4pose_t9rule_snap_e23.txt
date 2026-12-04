@@ -1,0 +1,15 @@
+42 50 47 50 46 48 50 50 50 50 44 | total 485 | wrong_object 1, missed_far 6, missed_near 5, lifted_not_placed 3
+101 50 50 50 49 48 50 50 50 50 42 | total 489 | no_close 1, missed_far 3, missed_near 2, lifted_not_placed 5
+202 48 47 48 46 45 50 50 50 50 44 | total 478 | no_close 2, missed_far 10, missed_near 3, lifted_not_placed 7
+303 50 50 50 50 50 50 49 50 50 43 | total 492 | no_close 1, missed_far 6, missed_near 1
+sum 1944 {'wrong_object': 1, 'no_close': 4, 'missed_far': 25, 'missed_near': 11, 'lifted_not_placed': 15, 'placed_not_stable': 0}
+official 42 50 47 50 46 49 50 50 50 50 44 | total 486
+official 101 50 50 50 49 49 50 50 50 50 42 | total 490
+official 202 48 47 47 46 46 50 50 50 50 44 | total 478
+official 303 50 50 50 50 50 50 49 50 50 41 | total 490
+official sum 1944
+act_plus_d256_200_t4pose_t9rule_snap_e23: near scenes (< 10 cm): tasks 0-4 198/215, t9 10/21 | other scenes: tasks 0-4 774/785, t9 163/179
+act_plus_d256_200_t4pose_t9rule_snap_e23: hard scenes, successes of tasks 0-4: seed 42 ep 6: 5/5, seed 42 ep 8: 3/5, seed 202 ep 17: 0/5, seed 202 ep 38: 3/5, seed 202 ep 42: 0/5
+[gl_select] headless environment detected -> MUJOCO_GL=egl
+bins (m): [(0, 0.1), (0.1, 0.15), (0.15, 0.2), (0.2, 0.3), (0.3, 9)]
+act_plus_d256_200_t4pose_t9rule_snap_e23 10/21 29/39 36/39 43/45 55/56 | total 173 {'success': 173, 'missed_far': 14, 'lifted_not_placed': 5, 'missed_near': 7, 'no_close': 1}

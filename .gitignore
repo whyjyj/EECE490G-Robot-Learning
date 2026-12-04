@@ -1,0 +1,17 @@
+# Large or generated files stay out of git: checkpoints, data, caches, archives.
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+*.zip
+*.safetensors
+*.npz
+*.npy
+*.pt
+*.pth
+RL_project/checkpoint/
+RL_project/piper_data
+# Run logs are large. Only the short result reports are copied to reports/.
+datagen/logs/
+datagen/results/
+datagen/backup/

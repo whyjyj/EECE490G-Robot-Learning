@@ -1,0 +1,2 @@
+act_plus_d256_cos_200_t4pose_t9rule300_rec5_ep27_s4_serverB replan 10: 494 / 495 / 484 / 500 = 1973 | t9 194/200
+act_plus_d256_cos_200_t4pose_t9rule300_rec5_ep27_s4_serverB replan 20: 496 / 498 / 485 / 500 = 1979 | t9 192/200

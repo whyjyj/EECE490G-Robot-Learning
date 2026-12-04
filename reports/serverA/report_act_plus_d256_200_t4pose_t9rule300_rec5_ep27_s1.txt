@@ -1,0 +1,22 @@
+42 48 48 49 48 46 49 50 50 50 47 | total 485 | no_close 4, missed_far 1, missed_near 4, lifted_not_placed 5, placed_not_stable 1
+101 50 49 50 49 49 50 50 50 50 45 | total 492 | no_close 7, lifted_not_placed 1
+202 48 47 48 47 46 50 50 50 50 46 | total 482 | no_close 9, missed_far 1, missed_near 5, lifted_not_placed 3
+303 48 50 49 50 47 50 49 50 50 44 | total 487 | no_close 6, missed_near 4, lifted_not_placed 3
+sum 1946 {'wrong_object': 0, 'no_close': 26, 'missed_far': 2, 'missed_near': 13, 'lifted_not_placed': 12, 'placed_not_stable': 1}
+official 42 48 48 49 47 46 50 50 50 50 47 | total 485
+official 101 50 49 50 49 48 50 50 50 50 45 | total 491
+official 202 48 47 49 47 46 50 50 50 50 46 | total 483
+official 303 48 50 49 50 47 50 49 50 50 44 | total 487
+official sum 1946
+act_plus_d256_200_t4pose_t9rule300_rec5_ep27_s1: near scenes (< 10 cm): tasks 0-4 195/215, t9 15/21 | other scenes: tasks 0-4 771/785, t9 167/179
+act_plus_d256_200_t4pose_t9rule300_rec5_ep27_s1: hard scenes, successes of tasks 0-4: seed 42 ep 6: 3/5, seed 42 ep 8: 3/5, seed 202 ep 17: 2/5, seed 202 ep 38: 4/5, seed 202 ep 42: 0/5
+[gl_select] headless environment detected -> MUJOCO_GL=egl
+bins (m): [(0, 0.1), (0.1, 0.15), (0.15, 0.2), (0.2, 0.3), (0.3, 9)]
+act_plus_d256_200_t4pose_t9rule300_rec5_ep27_s1 15/21 35/39 35/39 41/45 56/56 | total 182 {'success': 182, 'no_close': 17, 'missed_far': 1}
+/path/to/data/checkpoints/act_plus_d256_200_t4pose_t9rule300_rec5_ep27_s1
+  model_name=act_plus_d256 kwargs={"d_model": 256, "latent_dim": 32, "nhead": 8, "enc_layers": 4, "dec_layers": 2, "kl_weight": 10.0, "img_scale": 1.0, "grid_h": 8, "grid_w": 10, "aug_shift": 8, "film": false, "imagenet": false, "replan_every": 10, "grip_snap": true, "grip_snap_gain": 2.0}
+  [ok] parameters 30.03M <= 50M (buffers: 19242)
+  [ok] folder size 120.2 MB <= 250 MB (decimal; 114.7 MiB)
+  [ok] files are exactly the four expected ones (found ['config.json', 'normalization.npz', 'vocab.json', 'weights.safetensors'])
+  [ok] prediction shape (1, 50, 7) is (1, 50, 7) and finite
+  [ok] bf16 autocast is off (False)
