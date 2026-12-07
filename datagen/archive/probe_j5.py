@@ -1,5 +1,5 @@
 import sys
-sys.path.insert(0, "/path/to/Robot-Learning/datagen")
+sys.path.insert(0, "/path/to/EECE490G-Robot-Learning/datagen")
 import numpy as np, mujoco
 from fit_ik import load_cases, grasp_R
 np.set_printoptions(precision=5, suppress=True, linewidth=220)

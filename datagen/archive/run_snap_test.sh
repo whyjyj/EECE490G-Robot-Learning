@@ -4,7 +4,7 @@
 RUN=${1:-act_plus_d256_200_t4pose_t9rule300_rec5_ep27}; GPU=${2:-4}
 C=/path/to/data/checkpoints; N=$C/${RUN}_snap_r20
 while tmux has-session -t =r14-r0s1 2>/dev/null || tmux has-session -t =r13-near 2>/dev/null; do sleep 60; done
-cd /path/to/Robot-Learning/RL_project
+cd /path/to/EECE490G-Robot-Learning/RL_project
 if [ ! -d $N ]; then
   mkdir $N
   for f in weights.safetensors normalization.npz vocab.json; do ln -s $C/$RUN/$f $N/$f; done

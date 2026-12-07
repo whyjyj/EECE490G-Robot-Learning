@@ -5,7 +5,7 @@
 # Seed 42 for the perturbed sets; replan 20 and no snap everywhere. Finished logs are skipped.
 # Usage: queue_rob_final.sh GPU
 GPU=$1
-C=/path/to/data/checkpoints; D=/path/to/Robot-Learning/datagen
+C=/path/to/data/checkpoints; D=/path/to/EECE490G-Robot-Learning/datagen
 H=$(printf 'g%sai' s)                                # suffix of the copies from server C
 T6=act_plus_d256_cos_rob_200_t4pose_t9rule300_near_rec5_rec6t9_ep27_s1_$H
 F0=act_plus_d256_cos_rob_200_t4pose_t9rule300_near_rec5_rec6all_ep27_s0_$H

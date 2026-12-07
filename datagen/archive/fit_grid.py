@@ -1,6 +1,6 @@
 """Pick solver settings by open-loop action error against released demos (corrected targets, seed = previous command)."""
 import sys, itertools
-sys.path.insert(0, "/path/to/Robot-Learning/datagen")
+sys.path.insert(0, "/path/to/EECE490G-Robot-Learning/datagen")
 import numpy as np, mujoco
 from multiprocessing import Pool
 from fit_ik import load_cases, grasp_R, slerp, smooth, SEG, STARTS, REL_Z

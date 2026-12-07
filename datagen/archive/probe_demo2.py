@@ -1,6 +1,6 @@
 """Compact Cartesian path of commanded action for one released demo."""
 import sys, json
-sys.path.insert(0, "/path/to/Robot-Learning/RL_project")
+sys.path.insert(0, "/path/to/EECE490G-Robot-Learning/RL_project")
 import numpy as np, mujoco, env
 tid, ep = int(sys.argv[1]), int(sys.argv[2])
 m = env.build_model_for_task(tid); t = env.MultiTask(m, tid)

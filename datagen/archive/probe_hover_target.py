@@ -1,7 +1,7 @@
 """Recover the ideal hover targets from the early (unsaturated) part of the lift (D) and retreat (H) segments:
 p(t) = p0 + f(s) (p_target - p0)  =>  p_target = p0 + (p(t) - p0) / f(s)."""
 import sys
-sys.path.insert(0, "/path/to/Robot-Learning/datagen")
+sys.path.insert(0, "/path/to/EECE490G-Robot-Learning/datagen")
 import numpy as np
 from fit_ik import load_cases, smooth, SEG, STARTS
 np.set_printoptions(precision=4, suppress=True, linewidth=220)

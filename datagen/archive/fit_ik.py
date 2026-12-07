@@ -1,6 +1,6 @@
 """Open-loop fit of the released expert's IK. Segment start = recorded state; compare predicted and released actions."""
 import sys, json, itertools, os
-sys.path.insert(0, "/path/to/Robot-Learning/RL_project")
+sys.path.insert(0, "/path/to/EECE490G-Robot-Learning/RL_project")
 import numpy as np, mujoco, env
 np.set_printoptions(precision=5, suppress=True, linewidth=220)
 SEG = [40, 25, 12, 25, 35, 20, 10, 20]

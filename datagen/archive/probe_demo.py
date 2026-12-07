@@ -1,6 +1,6 @@
 """Print the Cartesian path of the commanded action (FK of action) for one released demo."""
 import sys, json
-sys.path.insert(0, "/path/to/Robot-Learning/RL_project")
+sys.path.insert(0, "/path/to/EECE490G-Robot-Learning/RL_project")
 import numpy as np, mujoco, env
 np.set_printoptions(precision=4, suppress=True, linewidth=220)
 tid, ep = int(sys.argv[1]), int(sys.argv[2])

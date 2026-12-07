@@ -7,5 +7,5 @@ cd $F
 env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u all_proxy -u ALL_PROXY -u PYTHONPATH \
   HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TORCH_HOME=$F/.no_torch_home \
   CUDA_VISIBLE_DEVICES=$G MUJOCO_GL=egl MUJOCO_EGL_DEVICE_ID=$G PYTHONUNBUFFERED=1 \
-  ~/Robot-Learning/.venv/bin/python evaluate_multitask.py --ckpt-dir checkpoint --seed $S > eval_seed$S.log 2> eval_seed$S.err
+  ~/EECE490G-Robot-Learning/.venv/bin/python evaluate_multitask.py --ckpt-dir checkpoint --seed $S > eval_seed$S.log 2> eval_seed$S.err
 echo "finished seed $S"

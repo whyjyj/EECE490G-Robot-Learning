@@ -5,7 +5,7 @@
 # No fixed file changes. Results and logs: /path/to/data/s11cmp/results
 # Usage: s11cmp.sh JOB GPU      JOB = s11_official | ours_scenes | ours_robust | s11_perturbed | s11_toolkit | ours_time
 JOB=$1; GPU=$2
-B=/path/to/data/s11cmp; R=$B/results; PY=~/Robot-Learning/.venv/bin/python
+B=/path/to/data/s11cmp; R=$B/results; PY=~/EECE490G-Robot-Learning/.venv/bin/python
 OURS=/path/to/data/checkpoints/act_plus_d256_cos_rob2_200_t4pose_t9rule300_near_rec5_rec6all_n9d_ep27_s4_k14_nosnap_r20
 S11=/path/to/data/team_s11/hf_actplus
 SF=$B/theirs/RL_project/logs

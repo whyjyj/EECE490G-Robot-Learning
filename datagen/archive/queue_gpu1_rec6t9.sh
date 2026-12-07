@@ -1,6 +1,6 @@
 #!/bin/bash
 # GPU 1 (coordinator, 12-03 13:35): when the cache of the near_rec5 + rec6 t9 view is ready, stop the DINOv2 near run and train on the new view.
-cd /path/to/Robot-Learning/datagen; P=/path/to/data/piper_gen; L=logs/queue_gpu1_rec6t9.log
+cd /path/to/EECE490G-Robot-Learning/datagen; P=/path/to/data/piper_gen; L=logs/queue_gpu1_rec6t9.log
 OLD=act_plus_d256_dino_200_t4pose_t9rule300_near_ep20; V=$P/v2_train_200t4pose_t9rule300_near_rec5_rec6t9
 while tmux has-session -t =build-rec6t9 2>/dev/null; do sleep 30; done
 F=$(df --output=avail -BG /path/to/data_disk | tail -1 | tr -dc 0-9)

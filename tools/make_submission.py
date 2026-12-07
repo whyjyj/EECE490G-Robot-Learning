@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the team submission folder from one checkpoint (run on serverA with the project venv).
 
-Usage (on serverA, from /path/to/Robot-Learning/datagen):
+Usage (on serverA, from /path/to/EECE490G-Robot-Learning/datagen):
   ../.venv/bin/python /path/make_submission.py --ckpt /path/to/data/checkpoints/RUN \
       --team-id team06 --train-seed 0 --train-hours 12.4 --data-note "..." --out /path/to/data/submission
 
@@ -45,7 +45,7 @@ def main():
     ap.add_argument("--train-seed", type=int, required=True)
     ap.add_argument("--train-hours", type=float, required=True)
     ap.add_argument("--data-note", required=True, help="text for pretrained_or_external_data")
-    ap.add_argument("--model-py", default="/path/to/Robot-Learning/RL_project/model.py")
+    ap.add_argument("--model-py", default="/path/to/EECE490G-Robot-Learning/RL_project/model.py")
     ap.add_argument("--out", default="/path/to/data/submission")
     a = ap.parse_args()
 

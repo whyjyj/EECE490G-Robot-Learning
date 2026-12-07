@@ -4,7 +4,7 @@
 #    (episodes 0 and 1 of each task stay: the t9only views use them as filler). It stops if a link or a running training needs them.
 # 2. choose the largest v3_near selection that leaves 100 GiB free (select_near.py), build the view v4n = v4 + selection,
 # 3. train act_plus_d256_v4n_ep27 (27 epochs, seed 0) with eval_sel.sh at the end. Log: logs/queue_gpu4_v4n.log
-cd /path/to/Robot-Learning/datagen; P=/path/to/data/piper_gen; L=logs/queue_gpu4_v4n.log
+cd /path/to/EECE490G-Robot-Learning/datagen; P=/path/to/data/piper_gen; L=logs/queue_gpu4_v4n.log
 while tmux has-session -t =r6-dino100 2>/dev/null; do sleep 60; done
 echo "$(date) dino_100 ended; free $(df -BG --output=avail /path/to/data_disk | tail -1)" > $L
 if pgrep -f "train.py.*piper_gen/v2_train " > /dev/null; then echo "a training still reads v2_train; stop" >> $L; exit 1; fi

@@ -1,4 +1,4 @@
-import sys, time; sys.path.insert(0, "/path/to/Robot-Learning/datagen")
+import sys, time; sys.path.insert(0, "/path/to/EECE490G-Robot-Learning/datagen")
 import numpy as np
 from expert import ScriptedExpert, run_episode, env
 task = env.MultiTask(env.build_model_for_task(0), 0)

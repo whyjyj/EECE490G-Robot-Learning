@@ -4,7 +4,7 @@
 # Usage: eval_columns.sh RUN GPU [TMUX_SESSION_TO_WAIT_FOR]
 # Results: results/diag_RUN_seedS_replan10[_chunksnap50].json ; logs: logs/diagcol_RUN_seedS_replan10[_chunksnap50].log
 RUN=$1; GPU=$2; WAIT=${3:-}
-cd /path/to/Robot-Learning/datagen
+cd /path/to/EECE490G-Robot-Learning/datagen
 if [ -n "$WAIT" ]; then while tmux has-session -t "$WAIT" 2>/dev/null; do sleep 20; done; fi
 C=/path/to/data/checkpoints/$RUN
 [ -f $C/weights.safetensors ] || { echo "no checkpoint for $RUN" > logs/diagcol_${RUN}_error.log; exit 1; }

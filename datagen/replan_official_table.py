@@ -1,6 +1,6 @@
 """Official no-snap totals per replan value (10, 15, 20) for runs: per seed, sum, t9. Usage: python replan_official_table.py RUN [RUN ...]"""
 import re, sys, os
-L = "/path/to/Robot-Learning/datagen/logs"
+L = "/path/to/EECE490G-Robot-Learning/datagen/logs"
 for run in sys.argv[1:]:
     for k in (10, 15, 20):
         tot, t9, row = 0, 0, []

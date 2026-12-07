@@ -3,7 +3,7 @@
 # on the rob run, then on the rob_imnet run, then set B seeds of the rob run. The four sets of one run run in parallel.
 # Usage: queue_rob_perturbed.sh GPU      Logs: logs/eval_perturbed{A..D}_RUN_nosnap_r20_seed42.log, logs/eval_RUN_nosnap_r20_seedS.log
 GPU=$1
-C=/path/to/data/checkpoints; D=/path/to/Robot-Learning/datagen
+C=/path/to/data/checkpoints; D=/path/to/EECE490G-Robot-Learning/datagen
 B=_200_t4pose_t9rule300_near_rec5_rec6t9_ep27_s1_server
 ROB=act_plus_d256_cos_rob${B/server/serverC}; IMN=act_plus_d256_cos_rob_imnet${B/server/serverC}
 mkdir_r20() {   # RUN -> C/RUN_nosnap_r20 (links to the weights; config.json with grip_snap false, replan_every 20)

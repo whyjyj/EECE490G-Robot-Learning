@@ -1,7 +1,7 @@
 #!/bin/bash
 # GPU 5 (coordinator, 12-02 13:55): after eval_sel.sh of 200_t4pose (it runs inside the old waiter q-gpu5) stop q-gpu5
 # before its seed-1 run goes on, then train the rec5 Option A run. Exact tmux matches only.
-cd /path/to/Robot-Learning/datagen
+cd /path/to/EECE490G-Robot-Learning/datagen
 R=results/diag_act_plus_d256_200_t4pose_seed303_replan10_nosnap.json
 until [ -f $R ]; do sleep 2; done
 sleep 3; tmux kill-session -t =q-gpu5; sleep 5; pkill -f "v4_ep27_s[1]"; sleep 5

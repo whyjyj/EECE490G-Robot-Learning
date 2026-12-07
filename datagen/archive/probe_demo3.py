@@ -1,5 +1,5 @@
 import sys
-sys.path.insert(0, "/path/to/Robot-Learning/RL_project")
+sys.path.insert(0, "/path/to/EECE490G-Robot-Learning/RL_project")
 import numpy as np, mujoco, env
 np.set_printoptions(precision=5, suppress=True, linewidth=220)
 tid, ep = int(sys.argv[1]), int(sys.argv[2])

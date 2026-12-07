@@ -1,5 +1,5 @@
 import sys
-sys.path.insert(0, "/path/to/Robot-Learning/datagen")
+sys.path.insert(0, "/path/to/EECE490G-Robot-Learning/datagen")
 import numpy as np
 from fit_ik import load_cases
 from fit_grid import predict
