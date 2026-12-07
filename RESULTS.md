@@ -68,7 +68,7 @@ S11 is the other final model of the team (branch `team06-final-s11` of the team 
 | Scene list of S11: random (2,400 scenes) | 2,396 | 2,399 |
 | Time per control step on one RTX 3090, mean / maximum | 1.2 ms / 19.1 ms | 18.9 ms / 29.1 ms |
 | Official script, seed 42 and our sets B and C (4,500 episodes) | 4,493 | 4,492 |
-| Perturbation tests A to F: A / B / C / D / E / F (500 each) | 499 / 500 / 500 / 499 / 499 / 498 | 498 / 499 / 500 / 473 / in work / 474 |
+| Perturbation tests A to F: A / B / C / D / E / F (500 each) | 2,995: 499 / 500 / 500 / 499 / 499 / 498 | 2,817: 498 / 499 / 500 / 473 / 373 / 474 |
 | The 23-condition test bench (4,600 episodes) | 4,522 (98.3 %) | 4,323 (94.0 %) |
 | – light from the side | 96.5 % | 62.5 % |
 | – camera field of view changed | 100.0 % | 39.0 % |
@@ -83,7 +83,7 @@ S11 is the other final model of the team (branch `team06-final-s11` of the team 
 - The two test benches give opposite results. On the 23-condition test bench this line is higher (98.3 % against 94.0 %). On the 59-condition test bench S11 is higher (97.5 % against 90.6 %).
 - The 23-condition test bench changes the simulator scene (light, camera pose, objects). S11 is weak there for side light and for camera changes.
 - The 59-condition test bench changes images, joint readings and timing. This line is weak there for errors in the joint readings. The next section gives the conditions.
-- On tests D and F, S11 fails most in tasks 4 and 9.
+- On tests D and F, S11 fails most in tasks 4 and 9. On test E (image shift and scale) S11 has 373 of 500, with failures in all tasks but task 7.
 - On sets B and C the two models have the same sums (1,996 and 1,997). S11 fails in tasks 4, 7, 9 and 5. Our model fails one or two times in tasks 2, 3, 4, 5, 6 and 9.
 - All our failures on the 7 seeds of S11 are in task 4.
 - Our model predicts one time per 20 control steps, and S11 predicts at each step. One prediction takes about the same time in the two models.
