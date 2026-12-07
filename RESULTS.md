@@ -1,6 +1,6 @@
 # Results
 
-Status: 2026-12-08 01:47 KST. All 12 training seeds of the final recipe are in this file. The final checkpoint is training seed 4.
+Status: 2026-12-08 02:06 KST. All 12 training seeds of the final recipe are in this file. The final checkpoint is training seed 4.
 
 ## Conditions
 
@@ -126,11 +126,13 @@ It executes 25 steps of each chunk with temporal ensembling. Our numbers are for
 | Official script, the 4 evaluation seeds of g_tr9: 1001, 2002, 5005, 6006 (2,000 episodes) | 1,996 (499 / 498 / 500 / 499) | 1,967 (494 / 494 / 487 / 492) |
 | Image-perturbation probe of g_tr9, 9 conditions, seed 7 (1,800 episodes) | 1,796 | 1,752 |
 | Official script, our three seed sets (6,000 episodes): selection / B / C | 5,991 (1,998 / 1,996 / 1,997) | 5,882 (1,963 / 1,956 / 1,963) |
+| Perturbation tests A to F: A / B / C / D / E / F (500 each) | 2,995: 499 / 500 / 500 / 499 / 499 / 498 | 2,949: 494 / 493 / 494 / 491 / 494 / 483 |
 
 - The g_tr9 numbers of the first two rows are from the README of its authors. We measured our numbers with their code tree and their probe.
 - We measured g_tr9 on our seed sets with its own code tree and its public checkpoint: 98.0 % on 6,000 episodes.
 - g_tr9 fails most in task 4: 558 of 600. Each other task has 583 or more of 600.
-- Tests A to F and the two test benches for g_tr9 are in work.
+- On tests A to F, g_tr9 loses about 6 episodes in each test, also in the mild tests A to C. No test shows a collapse. S11 has 2,817 on the same tests.
+- The two test benches for g_tr9 are in work.
 
 Probe conditions, successes of 200:
 
@@ -140,6 +142,23 @@ Probe conditions, successes of 200:
 | g_tr9 | 198 | 197 | 197 | 192 | 196 | 193 | 194 | 190 | 195 |
 
 - The data generators of g_tr9 and the official script use different random streams, so no training scene of g_tr9 is an evaluation scene.
+
+### Review of the public dataset of g_tr9
+
+The authors of g_tr9 published their 7,949 generated episodes (91 GiB). We examined all files on 2026-12-08.
+
+| Part | Episodes | Steps per episode (single-block tasks) | Mean joint step | Mean gap between command and next state |
+|---|---|---|---|---|
+| Our full demonstrations | 2,100 | 187 (fixed) | 0.017 to 0.020 rad | 0.058 to 0.064 rad |
+| `g1` clean | 1,496 | 163 to 386, mean 204 | 0.022 to 0.027 rad | 0.137 to 0.151 rad |
+| `g2`, `g3` with DART noise | 2,991 | 170 to 500, mean 207 | 0.024 to 0.031 rad | 0.137 to 0.154 rad |
+| `g5` with render randomization | 1,000 | 179 to 453, mean 205 | 0.024 to 0.029 rad | 0.138 to 0.153 rad |
+| `dag1` to `dag3`, takeover segments | 2,462 | 65 to 474, mean 157 | 0.013 to 0.018 rad | 0.087 to 0.112 rad |
+
+- All 7,949 files have the correct format, the same instruction text as ours and the correct task number.
+- The expert of g_tr9 moves faster than ours, and its command is 2.3 times farther ahead of the arm than ours.
+- For this reason we do not mix these episodes into the final recipe: the model would get two different action styles for the same scene. The authors of g_tr9 found the same effect for a mix of expert speeds. Our earlier mix with 1,500 demonstrations of another teammate gave no gain.
+- `g5` is the only part with content that our data does not have (light, floor colour, small camera changes at render time). We keep it as a candidate. The decision waits for the six runs with randomized data of another teammate.
 
 ## Recipes that we compared
 
