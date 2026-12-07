@@ -1,6 +1,6 @@
 # Results
 
-Status: 2026-12-08 02:34 KST. All 12 training seeds of the final recipe are in this file. The final checkpoint is training seed 4.
+Status: 2026-12-08 05:19 KST. All 12 training seeds of the final recipe are in this file. The final checkpoint is training seed 4.
 
 ## Conditions
 
@@ -213,7 +213,7 @@ The numbers are 3-set sums of single training seeds, 27 epochs.
 | `rob2`, view without the 300 near-block scenes | 5,977 / 5,967 / 5,966 / 5,964 / 5,963 / 5,959 / 5,958 | 494 to 499 |
 | `rob`, view without the 300 near-block scenes | 5,992 / 5,991 / 5,983 / 5,983 / 5,981 / 5,975 / 5,970 / 5,970 / 5,952 | 421 to 474 |
 | `rob`, view with near-block scenes | 5,985 (one seed; five more seeds have 1,984 to 1,993 on the selection set) | 444 to 466 |
-| `rob15`, view without the 300 near-block scenes | 5,978 / 5,976 / 5,963 | 491 to 497 |
+| `rob15`, view without the 300 near-block scenes | 5,978 / 5,977 / 5,976 / 5,970 / 5,963 | 491 to 497 |
 | no augmentation (`act_plus_d256_cos`) | selection set 1,987 to 1,996 | 0 |
 
 - Without augmentation the policy fails when the camera image changes: tests A to F give 0 / 0 / 495 / 0 / 182 / 0 of 500.
