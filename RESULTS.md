@@ -67,13 +67,14 @@ S11 is the other final model of the team (branch `team06-final-s11` of the team 
 | Scene list of S11: medium difficulty (480 scenes) | 479 | 480 |
 | Scene list of S11: random (2,400 scenes) | 2,396 | 2,399 |
 | Time per control step on one RTX 3090, mean / maximum | 1.2 ms / 19.1 ms | 18.9 ms / 29.1 ms |
-| Our three seed sets (6,000 episodes) | 5,991 | in work |
+| Official script, seed 42 and our sets B and C (4,500 episodes) | 4,493 | 4,492 |
 | Perturbation tests A to F (3,000 episodes) | 2,995 | in work |
 | The 23-condition test bench (4,600 episodes) | 4,522 | in work |
 | The 59-condition test bench of S11 | in work | in work |
 
 - The S11 numbers of the first four rows are from the files of its authors. We measured the other numbers.
 - The two models are equal on the tests that are complete: the differences are 1 to 3 episodes.
+- On sets B and C the two models have the same sums (1,996 and 1,997). S11 fails in tasks 4, 7, 9 and 5. Our model fails one or two times in tasks 2, 3, 4, 5, 6 and 9.
 - All our failures on the 7 seeds of S11 are in task 4.
 - Our model predicts one time per 20 control steps, and S11 predicts at each step. One prediction takes about the same time in the two models.
 - The CPU of the server was busy during the time measurement, so the two times are upper limits.
