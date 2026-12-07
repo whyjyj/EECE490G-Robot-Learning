@@ -1,12 +1,13 @@
 # `piper_gen_team/`: generated demonstrations and recovery segments
 
-This folder holds 2,989 generated episodes (34.7 GiB) for the 10 tasks of the Piper pick-and-place project.
+This folder holds 3,289 generated episodes (38.5 GiB) for the 10 tasks of the Piper pick-and-place project.
 A scripted IK expert made all episodes in the project simulator.
 The file format is the format of the TA data, so the fixed `train.py` reads this folder without a change.
 
 **The 50 episodes per task from the TA are NOT in this folder.** No recipe below uses them.
 
-Status: 2026-12-03. The best evaluated recipe is `rec5A` (1,973 of 2,000 successes, 98.65 %).
+Status: 2026-12-07. On 2026-12-07 we added 300 near-scene episodes (batches `v3_near9dir`, `v3_near9dir_t4`) and the list `near_rec5_rec6all_n9d`.
+The results of 2026-12-07 are in the section "Update 2026-12-07: results with cosine LR".
 
 ## Quick start
 
@@ -36,7 +37,8 @@ Status: 2026-12-03. The best evaluated recipe is `rec5A` (1,973 of 2,000 success
    python train.py --model MODEL --data DATA_ROOT/view_rec5A --out checkpoint/NAME
    ```
 
-To train on all 2,989 episodes, skip step 3 and use `--data DATA_ROOT/piper_gen_team`.
+To train on all 3,289 episodes, skip step 3 and use `--data DATA_ROOT/piper_gen_team`.
+The list `views/near_rec5_rec6all_n9d.txt` holds the same 3,289 episodes in the order of our training runs.
 
 ## Disk space
 
@@ -48,7 +50,8 @@ This cache is much larger than the raw files:
 |---|---|---|
 | view of `base_R0` | 25 GiB | 185 GiB |
 | view of `rec5A` | 27 GiB | 205 GiB |
-| full folder (`near_rec5_rec6all`) | 35 GiB | 267 GiB |
+| view of `near_rec5_rec6all` | 35 GiB | 267 GiB |
+| full folder (`near_rec5_rec6all_n9d`) | 38.5 GiB | 295 GiB |
 
 Each folder that you give to `--data` gets its own cache. Two recipes on one disk thus need two caches.
 
@@ -74,22 +77,23 @@ Each file has the keys of SPEC.md section 5:
 ### File numbers in each task
 
 The files of each task are in a fixed order: full demonstrations first, then near-scene demonstrations, then recovery segments.
+The 300 episodes of 2026-12-07 come last, after the recovery segments (column "Added 2026-12-07").
 The batch names are the names of the section "Source batches".
 
-| Task | Full demonstrations | Near-scene demonstrations | Recovery segments |
-|---|---|---|---|
-| 00 | 0000–0199 `v2` | 0200–0259 `v3_near` | 0260–0289 `rec_v5` |
-| 01 | 0000–0199 `v2` | 0200–0259 `v3_near` | 0260–0289 `rec_v5`, 0290–0332 `rec_v6` |
-| 02 | 0000–0199 `v2` | 0200–0259 `v3_near` | 0260–0289 `rec_v5` |
-| 03 | 0000–0199 `v2` | 0200–0259 `v3_near` | 0260–0289 `rec_v5`, 0290–0332 `rec_v6` |
-| 04 | 0000–0199 `v3_t4` | 0200–0229 `v3_near_t4` | 0230–0269 `rec_v5_t4`, 0270–0347 `rec_v6_t4` |
-| 05 | 0000–0199 `v2` | none | 0200–0203 `rec_v5` |
-| 06 | 0000–0199 `v2` | none | 0200–0208 `rec_v5` |
-| 07 | 0000–0199 `v2` | none | 0200–0229 `rec_v5` |
-| 08 | 0000–0199 `v2` | none | 0200–0205 `rec_v5` |
-| 09 | 0000–0299 `v3_t9rule` | none | 0300–0346 `rec_v6_t9_pilot`, 0347–0478 `rec_v6_t9`, 0479–0545 `rec_v6_t9_r0` |
+| Task | Full demonstrations | Near-scene demonstrations | Recovery segments | Added 2026-12-07 |
+|---|---|---|---|---|
+| 00 | 0000–0199 `v2` | 0200–0259 `v3_near` | 0260–0289 `rec_v5` | 0290–0349 `v3_near9dir` |
+| 01 | 0000–0199 `v2` | 0200–0259 `v3_near` | 0260–0289 `rec_v5`, 0290–0332 `rec_v6` | 0333–0392 `v3_near9dir` |
+| 02 | 0000–0199 `v2` | 0200–0259 `v3_near` | 0260–0289 `rec_v5` | 0290–0349 `v3_near9dir` |
+| 03 | 0000–0199 `v2` | 0200–0259 `v3_near` | 0260–0289 `rec_v5`, 0290–0332 `rec_v6` | 0333–0392 `v3_near9dir` |
+| 04 | 0000–0199 `v3_t4` | 0200–0229 `v3_near_t4` | 0230–0269 `rec_v5_t4`, 0270–0347 `rec_v6_t4` | 0348–0407 `v3_near9dir_t4` |
+| 05 | 0000–0199 `v2` | none | 0200–0203 `rec_v5` | none |
+| 06 | 0000–0199 `v2` | none | 0200–0208 `rec_v5` | none |
+| 07 | 0000–0199 `v2` | none | 0200–0229 `rec_v5` | none |
+| 08 | 0000–0199 `v2` | none | 0200–0205 `rec_v5` | none |
+| 09 | 0000–0299 `v3_t9rule` | none | 0300–0346 `rec_v6_t9_pilot`, 0347–0478 `rec_v6_t9`, 0479–0545 `rec_v6_t9_r0` | none |
 
-Episodes per task (tasks 0 to 9): 290, 333, 290, 333, 348, 204, 209, 230, 206, 546.
+Episodes per task (tasks 0 to 9): 350, 393, 350, 393, 408, 204, 209, 230, 206, 546.
 
 `train.py --episodes-per-task N` takes the first N files of each task.
 On the full folder, `--episodes-per-task 200` thus gives full demonstrations only (for task 9: the first 200 of 300).
@@ -119,15 +123,34 @@ The conditions of the results are:
 | `rec5A` | 2,309 | `base_R0` + 209 recovery segments of batch 5 | **1,973** |
 | `near` | 2,370 | `base_R0` + 270 near-scene episodes (tasks 0 to 4) | 1,955 |
 | `near_rec5` | 2,579 | `near` + the 209 recovery segments of batch 5 | 1,963 |
-| `near_rec5_rec6t9` | 2,825 | `near_rec5` + 246 recovery segments for task 9 | not evaluated yet |
-| `near_rec5_rec6all` | 2,989 | `near_rec5_rec6t9` + 164 recovery segments for tasks 1, 3 and 4 | not evaluated yet |
+| `near_rec5_rec6t9` | 2,825 | `near_rec5` + 246 recovery segments for task 9 | 1,979 |
+| `near_rec5_rec6all` | 2,989 | `near_rec5_rec6t9` + 164 recovery segments for tasks 1, 3 and 4 | not evaluated |
+| `near_rec5_rec6all_n9d` | 3,289 | `near_rec5_rec6all` + 300 near-scene episodes of 2026-12-07 (tasks 0 to 4) | not evaluated |
 
 Limits of these results:
 
 - Each result comes from one training seed. A second training seed of `base_R0` gave 1,917.
   A difference of 20 between two recipes is thus not reliable.
 - We used the four seeds above to compare recipes. The numbers are thus not held-out results.
-- The near-scene episodes alone gave no gain. The last two recipes have no result yet.
+- The near-scene episodes alone gave no gain.
+- With this model, we did not evaluate the last two recipes. The next section gives their results with cosine LR.
+
+## Update 2026-12-07: results with cosine LR
+
+These results use a later version of the model: the same ACT variant (30.0M parameters, 27 epochs) with a cosine LR decay (1e-4 to 5e-6).
+The script, the replan setting and the four seeds are the same as above. Each number is the count of successes in 2,000 episodes.
+
+| List | Model | Training seeds | Successes of 2,000 |
+|---|---|---|---|
+| `rec5A` | cosine LR | 8 seeds | 1,967 to 1,990, mean 1,977 |
+| `near_rec5_rec6t9` | cosine LR | 3 seeds | 1,987, 1,992, 1,992 |
+| `near_rec5_rec6all` | cosine LR | 5 seeds | 1,991 to 1,993 |
+| `near_rec5_rec6all_n9d` | cosine LR + color jitter | 4 seeds | 1,974, 1,986, 1,995, 1,995 |
+
+- The color jitter is a train-time image augmentation (hue, saturation, per-channel gain, brightness, contrast, blur, noise, random erasing).
+  It keeps the success rate when the camera image changes. Its purpose is robustness, not a higher score in the simulator.
+- The training seed changes the result by about 20. Compare recipes over several training seeds.
+- These four seeds selected the recipes. The numbers are thus not held-out results.
 
 ## Source batches
 
@@ -142,12 +165,17 @@ Limits of these results:
 | `v3_t9rule` | 9 | 300 | base expert + stack-turn rule | 7021–7026 |
 | `v3_near` | 0–3 | 240 (60 per task) | base expert | 7051–7056 |
 | `v3_near_t4` | 4 | 30 | base expert + pose rule | 7051–7056 |
+| `v3_near9dir` | 0–3 | 240 (60 per task) | base expert | 7061–7066 |
+| `v3_near9dir_t4` | 4 | 60 | base expert + pose rule | 7061–7066 |
 
 - The scene sampler is the sampler of `evaluate_multitask.py` for the given seed.
   `reset_idx` in the mapping is the index of the scene in the sequence of that seed.
 - A batch holds only successful episodes.
 - `v3_near` and `v3_near_t4` hold only scenes where the distance between the two blocks is less than 11 cm.
   The policy failed most in these scenes.
+- `v3_near9dir` and `v3_near9dir_t4` hold only scenes where the distance between the two blocks is less than 9 cm
+  and the other block is 30° or more to the side of the grasp direction.
+  A failure analysis showed 7.0 % failures in these scenes and 0.3 % in the other scenes.
 
 ### Recovery segments (a policy rolls out, then the expert takes over)
 
@@ -206,6 +234,7 @@ The list holds all seeds of the source batches:
 - 6001–6003
 - 7021–7026
 - 7051–7056
+- 7061–7066
 
 No episode of this folder comes from the seeds 0, 42, 101, 202, 303, 404, 505, 606 or 9001.
 We used 42, 101, 202 and 303 to select recipes, and we kept 9001 as a held-out seed.

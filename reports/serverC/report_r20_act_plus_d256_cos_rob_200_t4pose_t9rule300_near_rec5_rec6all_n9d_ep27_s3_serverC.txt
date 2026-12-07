@@ -1,0 +1,24 @@
+act_plus_d256_cos_rob_200_t4pose_t9rule300_near_rec5_rec6all_n9d_ep27_s3_serverC replan 10: 490 / 493 / 497 / 500 = 1980 | t9 193/200
+act_plus_d256_cos_rob_200_t4pose_t9rule300_near_rec5_rec6all_n9d_ep27_s3_serverC replan 20: 495 / 497 / 496 / 499 = 1987 | t9 196/200
+== replan 10
+   9                49                 0                 0                 0                 1                 0                 0
+ all               491                 0                 6                 0                 2                 1                 0
+   9                46                 0                 1                 0                 2                 1                 0
+ all               493                 0                 1                 0                 5                 1                 0
+   9                49                 0                 1                 0                 0                 0                 0
+ all               498                 0                 1                 0                 0                 1                 0
+   9                50                 0                 0                 0                 0                 0                 0
+ all               500                 0                 0                 0                 0                 0                 0
+act_plus_d256_cos_rob_200_t4pose_t9rule300_near_rec5_rec6all_n9d_ep27_s3_serverC: near scenes (< 10 cm): tasks 0-4 215/215, t9 19/21 | other scenes: tasks 0-4 777/785, t9 175/179
+act_plus_d256_cos_rob_200_t4pose_t9rule300_near_rec5_rec6all_n9d_ep27_s3_serverC: hard scenes, successes of tasks 0-4: seed 42 ep 6: 5/5, seed 42 ep 8: 5/5, seed 202 ep 17: 5/5, seed 202 ep 38: 5/5, seed 202 ep 42: 5/5
+== replan 20
+   9                49                 0                 0                 0                 1                 0                 0
+ all               496                 0                 0                 0                 4                 0                 0
+   9                49                 0                 0                 0                 1                 0                 0
+ all               496                 0                 0                 0                 3                 1                 0
+   9                49                 0                 1                 0                 0                 0                 0
+ all               498                 0                 1                 0                 1                 0                 0
+   9                50                 0                 0                 0                 0                 0                 0
+ all               498                 0                 0                 0                 0                 2                 0
+act_plus_d256_cos_rob_200_t4pose_t9rule300_near_rec5_rec6all_n9d_ep27_s3_serverC: near scenes (< 10 cm): tasks 0-4 215/215, t9 20/21 | other scenes: tasks 0-4 778/785, t9 177/179
+act_plus_d256_cos_rob_200_t4pose_t9rule300_near_rec5_rec6all_n9d_ep27_s3_serverC: hard scenes, successes of tasks 0-4: seed 42 ep 6: 5/5, seed 42 ep 8: 5/5, seed 202 ep 17: 5/5, seed 202 ep 38: 5/5, seed 202 ep 42: 5/5

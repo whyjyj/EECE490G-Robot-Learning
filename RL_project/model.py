@@ -1052,3 +1052,217 @@ class ACTPlusD256G15Cos(ACTPlusD256G15):
 
     def configure_optimizer(self, lr):
         return _cosine_optimizer(super().configure_optimizer(lr), self.sched_steps, "act_plus_d256_g15_cos")
+
+
+def _photometric_aug(img, p_blur=0.3, p_erase=0.15, max_noise=0.04, max_rot_deg=3.0, max_scale=0.06,
+                     max_hue=0.1, max_sat=0.4, max_gain=0.12, max_bc=0.15):
+    """Train-time image augmentation for sim-to-real robustness (same ranges as the team's plan).
+    img: (n, 3, h, w) float RGB in [0, 1]. Each sample gets its own random values.
+    Colour: hue +-0.1 rad, saturation +-40 %, per-channel gain +-12 %, brightness and contrast +-15 %.
+    Blur (3x3 Gaussian, p 0.3), Gaussian noise (sigma up to 0.04), random erasing (p 0.15).
+    Geometry: rotation +-3 deg and scale +-6 % (the shift comes from ACTHiResAug._random_shift)."""
+    n, _, h, w = img.shape
+    dev, dt = img.device, img.dtype
+    u = lambda *s: torch.rand(*s, device=dev, dtype=dt)
+    # geometry: rotation and scale about the image centre, border pixels repeated
+    ang = (u(n) * 2 - 1) * (max_rot_deg * math.pi / 180.0)
+    sc = 1.0 + (u(n) * 2 - 1) * max_scale
+    cos, sin = torch.cos(ang) / sc, torch.sin(ang) / sc
+    theta = torch.stack([torch.stack([cos, -sin * h / w, torch.zeros_like(cos)], -1),
+                         torch.stack([sin * w / h, cos, torch.zeros_like(cos)], -1)], 1)
+    grid = F.affine_grid(theta, img.shape, align_corners=False)
+    img = F.grid_sample(img, grid, mode="bilinear", padding_mode="border", align_corners=False)
+    # colour: hue rotation in YIQ space, then saturation, gain, contrast, brightness
+    yiq = torch.tensor([[0.299, 0.587, 0.114], [0.596, -0.274, -0.322], [0.211, -0.523, 0.312]], device=dev, dtype=dt)
+    rgb = torch.linalg.inv(yiq)
+    h_ang = (u(n) * 2 - 1) * max_hue
+    ch, sh = torch.cos(h_ang), torch.sin(h_ang)
+    rot = torch.zeros(n, 3, 3, device=dev, dtype=dt)
+    rot[:, 0, 0] = 1.0
+    rot[:, 1, 1], rot[:, 1, 2], rot[:, 2, 1], rot[:, 2, 2] = ch, -sh, sh, ch
+    sat = 1.0 + (u(n) * 2 - 1) * max_sat
+    rot[:, 1:, 1:] *= sat.view(n, 1, 1)                              # saturation scales the I and Q channels
+    m = rgb.unsqueeze(0) @ rot @ yiq.unsqueeze(0)                   # (n, 3, 3)
+    img = torch.einsum("nij,njhw->nihw", m, img)
+    img = img * (1.0 + (u(n, 3, 1, 1) * 2 - 1) * max_gain)
+    mean = img.mean(dim=(1, 2, 3), keepdim=True)
+    img = (img - mean) * (1.0 + (u(n, 1, 1, 1) * 2 - 1) * max_bc) + mean
+    img = img * (1.0 + (u(n, 1, 1, 1) * 2 - 1) * max_bc)
+    # blur on a random subset
+    k = torch.tensor([1.0, 2.0, 1.0], device=dev, dtype=dt)
+    k = (k[:, None] * k[None, :] / 16.0).expand(3, 1, 3, 3)
+    blurred = F.conv2d(F.pad(img, (1, 1, 1, 1), mode="replicate"), k, groups=3)
+    img = torch.where((u(n, 1, 1, 1) < p_blur), blurred, img)
+    # noise
+    img = img + torch.randn_like(img) * (u(n, 1, 1, 1) * max_noise)
+    # random erasing: one rectangle of 2-15 % of the area, random flat colour
+    er = u(n) < p_erase
+    if bool(er.any()):
+        area = (0.02 + u(n) * 0.13) * h * w
+        asp = torch.exp((u(n) * 2 - 1) * math.log(3.0))
+        eh = (area * asp).sqrt().clamp(1, h).long()
+        ew = (area / asp).sqrt().clamp(1, w).long()
+        y0 = (u(n) * (h - eh + 1).to(dt)).long()
+        x0 = (u(n) * (w - ew + 1).to(dt)).long()
+        ys = torch.arange(h, device=dev).view(1, h, 1)
+        xs = torch.arange(w, device=dev).view(1, 1, w)
+        box = ((ys >= y0.view(n, 1, 1)) & (ys < (y0 + eh).view(n, 1, 1)) &
+               (xs >= x0.view(n, 1, 1)) & (xs < (x0 + ew).view(n, 1, 1)) & er.view(n, 1, 1))
+        img = torch.where(box.unsqueeze(1), u(n, 3, 1, 1).expand_as(img), img)
+    return img.clamp(0.0, 1.0)
+
+
+@register_model("act_plus_d256_cos_rob")
+class ACTPlusD256CosRob(ACTPlusD256Cos):
+    """act_plus_d256_cos plus the photometric and geometric augmentation of _photometric_aug, in training only.
+    Goal: a policy that keeps working under real-camera colour, light, blur and noise changes, so the
+    real-robot fine-tuning starts from more robust features. Same network, parameters, loss and inference.
+    Set ACT_SCHED_STEPS as for act_plus_d256_cos."""
+
+    def compute_loss(self, batch):
+        if self.training:
+            batch = dict(batch, front=_photometric_aug(batch["front"]), wrist=_photometric_aug(batch["wrist"]))
+        return super().compute_loss(batch)
+
+
+def _freeze_bn(module):
+    """Replace every BatchNorm2d inside module with torchvision's FrozenBatchNorm2d (fixed statistics and affine)."""
+    from torchvision.ops.misc import FrozenBatchNorm2d
+    for name, child in module.named_children():
+        if isinstance(child, nn.BatchNorm2d):
+            setattr(module, name, FrozenBatchNorm2d(child.num_features, eps=child.eps))
+        else:
+            _freeze_bn(child)
+
+
+@register_model("act_plus_d256_cos_rob_imnet")
+class ACTPlusD256CosRobImNet(ACTPlusD256CosRob):
+    """act_plus_d256_cos_rob with ImageNet-pretrained ResNet18 backbones (torchvision IMAGENET1K_V1, ImageNet input
+    normalization), FrozenBatchNorm2d in both backbones, and backbone lr x0.1 (the team's sim-to-real recipe).
+    The pretrained weights load once in configure_optimizer (train.py only); evaluation rebuilds from the checkpoint.
+    Declare the weights in manifest.json (pretrained_or_external_data). Set ACT_SCHED_STEPS as for act_plus_d256_cos."""
+
+    backbone_lr_scale = 0.1
+
+    def __init__(self, chunk_size=DEFAULT_CHUNK_SIZE, d_model=256, latent_dim=32,
+                 nhead=8, enc_layers=4, dec_layers=2, kl_weight=10.0, img_scale=1.0,
+                 grid_h=8, grid_w=10, aug_shift=8, film=False, imagenet=True,
+                 replan_every=10, grip_snap=True, grip_snap_gain=2.0):
+        super().__init__(chunk_size=chunk_size, d_model=d_model, latent_dim=latent_dim, nhead=nhead,
+                         enc_layers=enc_layers, dec_layers=dec_layers, kl_weight=kl_weight,
+                         img_scale=img_scale, grid_h=grid_h, grid_w=grid_w, aug_shift=aug_shift,
+                         film=film, imagenet=imagenet, replan_every=replan_every,
+                         grip_snap=grip_snap, grip_snap_gain=grip_snap_gain)
+        _freeze_bn(self.front_tok.backbone)
+        _freeze_bn(self.wrist_tok.backbone)
+
+    def configure_optimizer(self, lr):
+        ACTPlus.configure_optimizer(self, lr)          # loads the ImageNet weights once; its optimizer is discarded
+        bb = [p for m in (self.front_tok.backbone, self.wrist_tok.backbone) for p in m.parameters() if p.requires_grad]
+        ids = {id(p) for p in bb}
+        rest = [p for p in self.parameters() if p.requires_grad and id(p) not in ids]
+        opt = torch.optim.AdamW([{"params": rest, "lr": lr}, {"params": bb, "lr": lr * self.backbone_lr_scale}],
+                                lr=lr, weight_decay=1e-4)
+        return _cosine_optimizer(opt, self.sched_steps, "act_plus_d256_cos_rob_imnet")
+
+
+@register_model("act_plus_d256_cos_rob2")
+class ACTPlusD256CosRob2(ACTPlusD256Cos):
+    """act_plus_d256_cos_rob with wider colour ranges for real cameras: hue +-0.2 rad, saturation +-50 %,
+    per-channel gain +-20 %, brightness and contrast +-40 % (blur, noise, erasing and geometry as in rob).
+    Reason: rob drops to 439/500 under brightness x0.5 + hue 0.15 (outside its training range). Same network and inference."""
+
+    def compute_loss(self, batch):
+        if self.training:
+            kw = dict(max_hue=0.2, max_sat=0.5, max_gain=0.2, max_bc=0.4)
+            batch = dict(batch, front=_photometric_aug(batch["front"], **kw), wrist=_photometric_aug(batch["wrist"], **kw))
+        return super().compute_loss(batch)
+
+
+@register_model("act_plus_d256_cos_rob15")
+class ACTPlusD256CosRob15(ACTPlusD256Cos):
+    """Colour ranges between rob and rob2: hue +-0.15 rad, saturation +-45 %, per-channel gain +-16 %,
+    brightness and contrast +-28 % (blur, noise, erasing and geometry as in rob).
+    Reason: rob2 is robust to strong colour change but about 0.3 %p lower on new seeds; rob is the reverse.
+    Same network and inference."""
+
+    def compute_loss(self, batch):
+        if self.training:
+            kw = dict(max_hue=0.15, max_sat=0.45, max_gain=0.16, max_bc=0.28)
+            batch = dict(batch, front=_photometric_aug(batch["front"], **kw), wrist=_photometric_aug(batch["wrist"], **kw))
+        return super().compute_loss(batch)
+
+
+def _distractor_aug(img, p=0.5, max_n=3, size=(8, 30)):
+    """Train-time augmentation: paste small flat-colour shapes that look like extra objects on the table.
+    img: (n, 3, h, w) float RGB in [0, 1]. With probability p a sample gets 1 to max_n shapes (box or ellipse),
+    each side between size[0] and size[1] pixels (for a 240-pixel-high image), at a random position.
+    Colours: grey levels (40 %) or blue-to-purple tones (60 %); never red, yellow or green, which are the task colours.
+    Reason: with 3 unknown objects on the table the rob2 policy drops from 99.5 % to 84-91 % (teammate's robustness test)."""
+    n, _, h, w = img.shape
+    dev, dt = img.device, img.dtype
+    u = lambda *s: torch.rand(*s, device=dev, dtype=dt)
+    on = u(n) < p
+    if not bool(on.any()):
+        return img
+    count = torch.randint(1, max_n + 1, (n,), device=dev)
+    k = h / 240.0
+    ys = torch.arange(h, device=dev, dtype=dt).view(1, h, 1)
+    xs = torch.arange(w, device=dev, dtype=dt).view(1, 1, w)
+    for i in range(max_n):
+        act = on & (count > i)
+        eh = (size[0] + u(n) * (size[1] - size[0])) * k
+        ew = (size[0] + u(n) * (size[1] - size[0])) * k
+        cy = (u(n) * h).view(n, 1, 1)
+        cx = (u(n) * w).view(n, 1, 1)
+        dy = (ys - cy).abs() / (eh.view(n, 1, 1) / 2)
+        dx = (xs - cx).abs() / (ew.view(n, 1, 1) / 2)
+        box = (dy <= 1) & (dx <= 1)
+        ell = (dy * dy + dx * dx) <= 1
+        mask = torch.where((u(n) < 0.5).view(n, 1, 1), box, ell) & act.view(n, 1, 1)
+        v = 0.05 + u(n) * 0.9
+        grey = torch.stack([v, v, v], -1)
+        blue = torch.stack([v * u(n) * 0.75, v * u(n) * 0.5, v], -1)        # blue is the largest channel
+        col = torch.where((u(n) < 0.4).view(n, 1), grey, blue).view(n, 3, 1, 1)
+        shade = 1.0 + (u(n, 1, 1, 1) * 2 - 1) * 0.15 * (2 * ys.view(1, 1, h, 1) / h - 1)   # light top-to-bottom gradient
+        img = torch.where(mask.unsqueeze(1), (col * shade).expand_as(img), img)
+    return img.clamp(0.0, 1.0)
+
+
+def _keystone_aug(img, max_p=0.05):
+    """Train-time augmentation: a small random projective (keystone) warp about the image centre, border pixels repeated.
+    It imitates a small change of the camera direction (max_p 0.05 is about +-5 degrees for the front camera).
+    Reason: a front camera moved by 5 cm lowers the rob2 policy from 99.5 % to 84-90 % (teammate's robustness test)."""
+    n = img.shape[0]
+    dev, dt = img.device, img.dtype
+    eye = torch.eye(2, 3, device=dev, dtype=dt).unsqueeze(0).expand(n, 2, 3)
+    grid = F.affine_grid(eye, img.shape, align_corners=False)                # (n, h, w, 2), x and y in [-1, 1]
+    pk = (torch.rand(n, 2, device=dev, dtype=dt) * 2 - 1) * max_p
+    den = 1.0 + pk[:, 0].view(n, 1, 1) * grid[..., 0] + pk[:, 1].view(n, 1, 1) * grid[..., 1]
+    return F.grid_sample(img, grid / den.unsqueeze(-1), mode="bilinear", padding_mode="border", align_corners=False)
+
+
+@register_model("act_plus_d256_cos_rob3")
+class ACTPlusD256CosRob3(ACTPlusD256Cos):
+    """act_plus_d256_cos_rob2 plus pasted distractor shapes (_distractor_aug) in both camera images, in training only.
+    Reason: the rob2 policy is weak when unknown objects are on the table. Same network, parameters, loss and inference."""
+
+    keystone = 0.0
+
+    def compute_loss(self, batch):
+        if self.training:
+            kw = dict(max_hue=0.2, max_sat=0.5, max_gain=0.2, max_bc=0.4)
+            front = _distractor_aug(batch["front"])
+            wrist = _distractor_aug(batch["wrist"], size=(14, 56))
+            if self.keystone > 0:
+                front = _keystone_aug(front, self.keystone)
+            batch = dict(batch, front=_photometric_aug(front, **kw), wrist=_photometric_aug(wrist, **kw))
+        return super().compute_loss(batch)
+
+
+@register_model("act_plus_d256_cos_rob3g")
+class ACTPlusD256CosRob3G(ACTPlusD256CosRob3):
+    """act_plus_d256_cos_rob3 plus a small projective warp of the front image (_keystone_aug, max_p 0.05), in training only.
+    Reason: the rob2 policy is weak when the front camera moves by 5 cm. Same network, parameters, loss and inference."""
+
+    keystone = 0.05

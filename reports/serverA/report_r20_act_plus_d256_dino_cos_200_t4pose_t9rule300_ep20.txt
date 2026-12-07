@@ -1,0 +1,24 @@
+act_plus_d256_dino_cos_200_t4pose_t9rule300_ep20 replan 10: 498 / 499 / 481 / 499 = 1977 | t9 197/200
+act_plus_d256_dino_cos_200_t4pose_t9rule300_ep20 replan 20: 497 / 495 / 482 / 499 = 1973 | t9 198/200
+== replan 10
+   9                49                 0                 0                 0                 0                 1                 0
+ all               498                 0                 0                 1                 0                 1                 0
+   9                49                 0                 0                 0                 0                 1                 0
+ all               498                 0                 0                 0                 0                 2                 0
+   9                49                 0                 0                 0                 0                 1                 0
+ all               481                 0                 2                 9                 3                 5                 0
+   9                49                 0                 0                 1                 0                 0                 0
+ all               499                 0                 0                 1                 0                 0                 0
+act_plus_d256_dino_cos_200_t4pose_t9rule300_ep20: near scenes (< 10 cm): tasks 0-4 203/215, t9 20/21 | other scenes: tasks 0-4 781/785, t9 176/179
+act_plus_d256_dino_cos_200_t4pose_t9rule300_ep20: hard scenes, successes of tasks 0-4: seed 42 ep 6: 5/5, seed 42 ep 8: 4/5, seed 202 ep 17: 0/5, seed 202 ep 38: 0/5, seed 202 ep 42: 4/5
+== replan 20
+   9                50                 0                 0                 0                 0                 0                 0
+ all               497                 0                 0                 2                 0                 1                 0
+   9                50                 0                 0                 0                 0                 0                 0
+ all               495                 0                 0                 0                 2                 3                 0
+   9                49                 0                 0                 0                 1                 0                 0
+ all               482                 2                 0                10                 5                 1                 0
+   9                49                 0                 0                 0                 0                 1                 0
+ all               499                 0                 0                 0                 0                 1                 0
+act_plus_d256_dino_cos_200_t4pose_t9rule300_ep20: near scenes (< 10 cm): tasks 0-4 200/215, t9 20/21 | other scenes: tasks 0-4 778/785, t9 178/179
+act_plus_d256_dino_cos_200_t4pose_t9rule300_ep20: hard scenes, successes of tasks 0-4: seed 42 ep 6: 5/5, seed 42 ep 8: 3/5, seed 202 ep 17: 0/5, seed 202 ep 38: 0/5, seed 202 ep 42: 5/5

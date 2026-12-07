@@ -1,44 +1,100 @@
 # Results
 
-Status: 2026-12-04.
+Status: 2026-12-07 23:30 KST. Two training seeds of the final recipe (10 and 11) are in evaluation; their numbers are not in this file.
 
 ## Conditions
 
 - Script: the official `evaluate_multitask.py`, with `replan_every` 20 and no gripper snap.
-- Each number is the count of successes in 2,000 episodes (4 seeds, 10 tasks, 50 episodes).
-- Selection seeds: 42, 101, 202, 303. Second check (set B): 8101, 8202, 8303, 8404. Seed 9001 is held out.
-- Model: `act_plus_d256_cos`. It is ACT with two ResNet18 encoders (30.03M parameters) and a cosine decay of the learning rate. Training: 27 epochs.
+- One seed set has 4 seeds × 10 tasks × 50 episodes = 2,000 episodes. Each number is the count of successes.
+  - Selection set: seeds 42, 101, 202, 303.
+  - Set B: seeds 8101, 8202, 8303, 8404.
+  - Set C: seeds 8505, 8606, 8707, 8808.
+- The 3-set sum is the sum over the three sets (6,000 episodes).
+- Seed 9001 is held out. We did not use it yet.
+- Perturbation tests A to F change the camera images only (`datagen/eval_perturbed.py`), seed 42, 500 episodes each:
+  A colour, B light, C blur and noise, D a combined hard case, E image shift and scale, F strong colour and brightness ×0.5.
 
-## Leading recipe
+## Final recipe
 
-| View | Training seed | Selection seeds | Set B | Task 9 of 200 (selection) |
+- Model class: `act_plus_d256_cos_rob2` (30.03M parameters, about 120 MB).
+- Data: view `near_rec5_rec6all_n9d` (3,289 generated episodes; the TA demonstrations are not in it).
+- Training: 27 epochs, batch 32, learning rate 1e-4 with cosine decay, `ACT_SCHED_STEPS` 524000.
+
+| Training seed | Selection | Set B | Set C | 3-set sum | Tests A to F (of 3,000), or F only |
+|---|---|---|---|---|---|
+| **4** | 1,998 | 1,996 | 1,997 | **5,991** | 2,995 (499 / 500 / 500 / 499 / 499 / 498) |
+| 8 | 1,998 | 1,994 | 1,995 | 5,987 | 2,997 (499 / 500 / 500 / 499 / 500 / 499) |
+| 2 | 1,995 | 1,992 | 1,998 | 5,985 | 2,984 (497 / 498 / 498 / 497 / 497 / 497) |
+| 1 | 1,995 | 1,990 | 1,994 | 5,979 | 2,995 (499 / 499 / 500 / 499 / 500 / 498) |
+| 6 | 1,993 | 1,989 | 1,996 | 5,978 | F 493 |
+| 9 | 1,994 | 1,989 | 1,993 | 5,976 | F 498 |
+| 5 | 1,996 | 1,982 | 1,994 | 5,972 | F 497 |
+| 0 | 1,986 | 1,980 | 1,992 | 5,958 | F 494 |
+| 7 | 1,985 | not run | not run | – | – |
+| 3 | 1,974 | not run | not run | – | – |
+
+- Seed 4 is the current candidate for the submission: 99.85 % on 6,000 episodes.
+- The mean of the selection set over the 10 seeds is 1,991.4 (99.6 %). The spread between seeds is larger than the spread between the recipes below.
+- We run sets B and C only for seeds with 1,990 or more on the selection set.
+
+### The candidate on other tests
+
+| Test | Seed 4 | Seed 8 | Seed 2 | Seed 1 |
 |---|---|---|---|---|
-| `near_rec5_rec6t9` | 0 | 1,987 | 1,982 | 199 |
-| `near_rec5_rec6t9` | 1 | 1,992 | 1,983 | 199 |
-| `near_rec5_rec6t9` | 2 | 1,992 | 1,987 | 200 |
-| `near_rec5_rec6all` | 3 | 1,992 | 1,984 | 200 |
-| `near_rec5_rec6all` | 4 | 1,991 | 1,990 | 200 |
+| A teammate's robustness test bench, 23 conditions, 4,600 episodes | 4,522 (98.3 %) | 4,509 (98.0 %) | 4,499 (97.8 %) | 4,480 (97.4 %) |
+| – 3 unknown objects on the table | 91.5 % | 90.5 % | 84.0 % | 88.0 % |
+| – front camera moved by 5 cm | 84.5 % | 85.5 % | 89.5 % | 83.5 % |
+| – arm servo gain ×0.7 | 96.0 % | 93.5 % | 94.5 % | 91.0 % |
+| Official script on seeds 1001, 2002, 5005, 6006 (2,000 episodes) | not run | not run | 1,995 (99.75 %) | not run |
 
-All five runs pass the goal of 1,980 (99 %) on the two seed sets.
+- The test bench is `robustness_toolkit/tools/robust_eval.py` in the team dataset (seed 1234, 20 episodes per task and condition).
+  It changes the simulator: light, camera pose, floor and object colour, distractors, sensor noise, action delay, physics.
+- All other conditions of the test bench are at 96.5 % or more for seed 4.
+- The three weak conditions are the same for all four seeds. They belong to the recipe, not to one seed.
+- Seed 2002 is one of our generation seeds for task 0. Without it, seed 2 has 1,496 of 1,500.
 
-## Other results
+## Recipes that we compared
 
-| Model and view | Result on the selection seeds |
+The numbers are 3-set sums of single training seeds, 27 epochs.
+
+| Recipe | 3-set sums | Test F (of 500) |
+|---|---|---|
+| `rob2`, view with near-block scenes (final recipe) | 5,991 / 5,987 / 5,985 / 5,979 / 5,978 / 5,976 / 5,972 / 5,958 | 493 to 499 |
+| `rob2`, view without the 300 near-block scenes | 5,977 / 5,966 / 5,964 / 5,963 / 5,959 / 5,958 | 494 to 499 |
+| `rob`, view without the 300 near-block scenes | 5,992 / 5,991 / 5,983 / 5,983 / 5,981 / 5,970 / 5,970 / 5,952 | 421 to 474 |
+| `rob`, view with near-block scenes | 5,985 (one seed; five more seeds have 1,984 to 1,993 on the selection set) | 444 to 466 |
+| `rob15`, view without the 300 near-block scenes | 5,978 / 5,976 / 5,963 | 491 to 497 |
+| no augmentation (`act_plus_d256_cos`) | selection set 1,987 to 1,996 | 0 |
+
+- Without augmentation the policy fails when the camera image changes: tests A to F give 0 / 0 / 495 / 0 / 182 / 0 of 500.
+- `rob` has the highest sim scores, but it drops on test F. `rob2` keeps test F at 493 or more.
+- For this reason the final recipe is `rob2`: the top teams go to a real-robot stage, where the camera image differs from the simulator.
+- With `rob2`, the 300 near-block scenes raise the mean of the 3-set sum (5,978 against 5,965).
+
+## What raised the score
+
+| Step | Selection set |
 |---|---|
-| cosine decay, `rec5A`, 27 epochs, training seeds 0, 7, 4, 1, 5, 3, 6 | 1,990 / 1,978 / 1,979 / 1,976 / 1,976 / 1,972 / 1,967 |
-| cosine decay, `rec5A`, 40 epochs, training seeds 0, 2, 3 | 1,986 / 1,983 / 1,971 |
-| constant rate, `near_rec5_rec6t9`, seed 0 | 1,979 |
-| constant rate, 15x20 token grid (`act_plus_d256_g15`), `near_rec5_rec6t9`, seed 0 | 1,989 |
-| constant rate, `rec5A`, seeds 0, 1 | 1,973 / 1,961 |
-| constant rate, `base_R0`, seeds 0, 1 | 1,955 / 1,917 |
-| DINOv2 encoder, constant rate, `base_R0`, seeds 0, 1 | 1,953 / 1,824 |
+| Data from our scripted expert, 200 episodes per task, constant learning rate | 1,955 (a second seed: 1,917) |
+| + recovery segments of round 5 (`rec5A`) | 1,973 |
+| + cosine decay of the learning rate | 1,990 |
+| + recovery segments of round 6, near-block scenes, augmentation `rob2` | 1,998 (seed 4) |
 
-## What the results show
+## Tried, with no gain
 
-- The recovery segments for task 9 (the rec6 data) remove the failures of task 9. Without them, task 9 changes much with the training seed.
-- 40 epochs give no gain against 27 epochs on `rec5A`.
-- On the selection seeds, the remaining failures of the leading runs are in scenes where the two blocks are less than 10 cm apart.
-- On set B, about half of the failures are in four scenes. We examine these scenes now.
-- The DINOv2 model is not stable across training seeds at a constant rate.
+- ImageNet weights for the encoders: lower sim score (1,974 to 1,989) with no gain on the perturbation tests against `rob2`.
+- 40 epochs in place of 27: no difference (1,986 to 1,992 against 1,991 to 1,993).
+- Wider network, FiLM conditioning, a 15×20 token grid: inside the seed spread.
+- Gripper snap at inference: no gain at replan 20.
+- DINOv2 encoder: not stable across training seeds (1,953 and 1,824).
+- pi0.5 as a teacher for distillation: the teacher reached 59.6 % only.
+- A mix with the 1,500 standard demonstrations of a teammate: 1,990 and 1,987 against 1,991 to 1,993 without them.
+
+## In work
+
+- Evaluation of training seeds 10 and 11 of the final recipe.
+- `rob3` and `rob3g`: 4 training seeds each. They add pasted distractor shapes, and `rob3g` adds a projective warp of the front image.
+  The goal is a higher rate on the two weak conditions of the test bench with no loss on the three seed sets.
+- After the choice of the checkpoint: one evaluation on seed 9001, then the submission folder.
 
 `data_recipes/README.md` describes the views and the source batches.

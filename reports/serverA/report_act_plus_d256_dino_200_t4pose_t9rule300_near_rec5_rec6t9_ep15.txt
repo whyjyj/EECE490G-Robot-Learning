@@ -1,0 +1,22 @@
+42 48 48 47 48 42 49 48 39 49 45 | total 463 | no_close 21, missed_near 11, lifted_not_placed 5
+101 50 47 48 47 46 49 49 40 49 43 | total 468 | no_close 22, missed_near 4, lifted_not_placed 6
+202 49 50 49 47 47 46 50 38 49 47 | total 472 | no_close 19, missed_near 8, lifted_not_placed 1
+303 50 49 50 49 48 47 49 29 49 47 | total 467 | wrong_object 3, no_close 22, missed_near 2, lifted_not_placed 6
+sum 1870 {'wrong_object': 3, 'no_close': 84, 'missed_far': 0, 'missed_near': 25, 'lifted_not_placed': 18, 'placed_not_stable': 0}
+official 42 48 48 47 48 42 49 48 40 49 45 | total 464
+official 101 49 47 48 46 46 49 49 40 49 44 | total 467
+official 202 49 49 49 47 47 46 50 38 48 47 | total 470
+official 303 50 49 50 49 48 47 49 30 49 47 | total 468
+official sum 1869
+act_plus_d256_dino_200_t4pose_t9rule300_near_rec5_rec6t9_ep15: near scenes (< 10 cm): tasks 0-4 205/215, t9 18/21 | other scenes: tasks 0-4 754/785, t9 164/179
+act_plus_d256_dino_200_t4pose_t9rule300_near_rec5_rec6t9_ep15: hard scenes, successes of tasks 0-4: seed 42 ep 6: 2/5, seed 42 ep 8: 3/5, seed 202 ep 17: 4/5, seed 202 ep 38: 5/5, seed 202 ep 42: 5/5
+[gl_select] headless environment detected -> MUJOCO_GL=egl
+bins (m): [(0, 0.1), (0.1, 0.15), (0.15, 0.2), (0.2, 0.3), (0.3, 9)]
+act_plus_d256_dino_200_t4pose_t9rule300_near_rec5_rec6t9_ep15 18/21 34/39 35/39 40/45 55/56 | total 182 {'success': 182, 'no_close': 17, 'missed_near': 1}
+/path/to/data/checkpoints/act_plus_d256_dino_200_t4pose_t9rule300_near_rec5_rec6t9_ep15
+  model_name=act_plus_d256_dino kwargs={"d_model": 256, "latent_dim": 32, "nhead": 8, "enc_layers": 4, "dec_layers": 2, "kl_weight": 10.0, "img_scale": 1.0, "grid_h": 8, "grid_w": 10, "aug_shift": 8, "film": false, "imagenet": false, "replan_every": 10, "grip_snap": true, "grip_snap_gain": 2.0, "enc_lr_scale": 0.1, "enc_train_blocks": 12}
+  [ok] parameters 29.29M <= 50M (buffers: 15)
+  [ok] folder size 117.2 MB <= 250 MB (decimal; 111.8 MiB)
+  [ok] files are exactly the four expected ones (found ['config.json', 'normalization.npz', 'vocab.json', 'weights.safetensors'])
+  [ok] prediction shape (1, 50, 7) is (1, 50, 7) and finite
+  [ok] bf16 autocast is off (False)

@@ -5,7 +5,7 @@ The released project does not include the expert script.
 The directory also holds the tools that generate data, build training views, start trainings, and evaluate policies.
 We did not change the files in `RL_project/`, except `model.py`.
 
-The state of the work is in `../STATUS.md`. This file describes the tools.
+The results are in `../RESULTS.md`. This file describes the tools.
 
 ## Files
 
@@ -62,7 +62,7 @@ The state of the work is in `../STATUS.md`. This file describes the tools.
 
 ### Records of single experiments and obsolete scripts
 
-Do not use the scripts below for new work. They stay as a record of what ran.
+Do not use the scripts below for new work. They stay as a record of what ran. In this repository they are in `archive/`.
 
 - `queue_*.sh`, `wait_*.sh`, `r0_epoch_guard.sh`: one-time tmux waiters. Each one names the request of the coordinator in its first lines.
 - `run_t9screen.sh`, `run_eq100.sh`, `run_replan_confirm.sh`, `run_snap_test.sh`, `run_d_r20.sh`: single experiments.
@@ -167,6 +167,8 @@ Each skipped scene has a line in the sidecar file with `"skipped": "block_dist"`
 
 - `v3_near`: tasks 0-3, `D = 0.11`, 102 episodes for each task.
 - `v3_near_t4`: task 4 with the pose rule, `D = 0.11`, 102 episodes.
+- `v3_near9dir`, `v3_near9dir_t4`: tasks 0-3 and task 4 (pose rule), `D = 0.09` and `--other-dir-min 30`, 60 episodes for each task.
+  `--other-dir-min A` keeps only scenes in which the other block is `A` degrees or more from the grasp x axis of the first source block.
 - `v3_t9near`: task 9 without the stack-turn rule, `D = 0.17`, 300 episodes. No current view uses it.
 
 ### Recovery generation
@@ -246,6 +248,7 @@ Generation seeds:
 | 7021-7026, 7031-7036 | `v3_t9rule`, `v3_t9rule_b` |
 | 7041-7046 | `v3_t4_b` |
 | 7051-7056 | `v3_near`, `v3_near_t4` |
+| 7061-7066 | `v3_near9dir`, `v3_near9dir_t4` |
 
 For one seed, tasks 0-4 have the same scene sequence. Tasks 5 and 6 share a sequence. Tasks 7 and 8 share a sequence.
 

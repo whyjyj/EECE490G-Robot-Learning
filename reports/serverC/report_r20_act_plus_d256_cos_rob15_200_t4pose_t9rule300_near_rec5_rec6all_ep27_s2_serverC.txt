@@ -1,0 +1,25 @@
+act_plus_d256_cos_rob15_200_t4pose_t9rule300_near_rec5_rec6all_ep27_s2_serverC replan 10: 496 / 497 / 497 / 496 = 1986 | t9 196/200
+act_plus_d256_cos_rob15_200_t4pose_t9rule300_near_rec5_rec6all_ep27_s2_serverC replan 20: 497 / 499 / 496 / 500 = 1992 | t9 199/200
+== replan 10
+   9                49                 0                 0                 0                 0                 1                 0
+ all               496                 0                 0                 0                 0                 4                 0
+   9                49                 0                 0                 0                 1                 0                 0
+ all               498                 0                 0                 0                 1                 1                 0
+   9                49                 0                 1                 0                 0                 0                 0
+ all               497                 0                 2                 0                 1                 0                 0
+   9                50                 0                 0                 0                 0                 0                 0
+ all               496                 0                 0                 0                 2                 2                 0
+[gl_select] headless environment detected -> MUJOCO_GL=egl
+act_plus_d256_cos_rob15_200_t4pose_t9rule300_near_rec5_rec6all_ep27_s2_serverC: near scenes (< 10 cm): tasks 0-4 213/215, t9 20/21 | other scenes: tasks 0-4 778/785, t9 177/179
+act_plus_d256_cos_rob15_200_t4pose_t9rule300_near_rec5_rec6all_ep27_s2_serverC: hard scenes, successes of tasks 0-4: seed 42 ep 6: 4/5, seed 42 ep 8: 5/5, seed 202 ep 17: 4/5, seed 202 ep 38: 5/5, seed 202 ep 42: 5/5
+== replan 20
+   9                50                 0                 0                 0                 0                 0                 0
+ all               498                 0                 0                 0                 1                 1                 0
+   9                49                 0                 0                 0                 1                 0                 0
+ all               498                 0                 0                 0                 1                 1                 0
+   9                49                 0                 1                 0                 0                 0                 0
+ all               496                 0                 2                 0                 1                 1                 0
+   9                50                 0                 0                 0                 0                 0                 0
+ all               500                 0                 0                 0                 0                 0                 0
+act_plus_d256_cos_rob15_200_t4pose_t9rule300_near_rec5_rec6all_ep27_s2_serverC: near scenes (< 10 cm): tasks 0-4 213/215, t9 20/21 | other scenes: tasks 0-4 783/785, t9 178/179
+act_plus_d256_cos_rob15_200_t4pose_t9rule300_near_rec5_rec6all_ep27_s2_serverC: hard scenes, successes of tasks 0-4: seed 42 ep 6: 5/5, seed 42 ep 8: 5/5, seed 202 ep 17: 3/5, seed 202 ep 38: 5/5, seed 202 ep 42: 5/5

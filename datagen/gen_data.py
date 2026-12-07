@@ -68,6 +68,19 @@ def worker(job):
                     f.write(json.dumps(row) + "\n")
                     k_skip += 1
                     continue
+            if a.get("other_dir_min") is not None:   # scene filter: the other block is not on the grasp x axis of the first source block
+                from expert import quat_yaw
+                sq = sdl[0][0]
+                oq = task.yellow_qadr if sq == task.cube_qadr else task.cube_qadr
+                gyaw = (np.degrees(quat_yaw(q[sq + 3:sq + 7])) + 45.0) % 90.0 - 45.0   # grasp yaw of the source block
+                ang = np.degrees(np.arctan2(q[oq + 1] - q[sq + 1], q[oq] - q[sq])) - gyaw
+                odir = float(abs((ang + 90.0) % 180.0 - 90.0))   # 0 = on the grasp x axis, 90 = on the grasp y axis
+                row["other_dir"] = odir
+                if odir < a["other_dir_min"]:
+                    row.update(skipped="other_dir", episode=None)
+                    f.write(json.dumps(row) + "\n")
+                    k_skip += 1
+                    continue
             res = run_episode(task, ex, renderer=ren)
             ok = res["first_success"] is not None and res["success_at_end"]
             row.update(success=bool(ok), first_success=res["first_success"], lifted=res["lifted"], steps=len(res["action"]), episode=None)
@@ -94,7 +107,7 @@ def main():
     ap.add_argument("--seed-base", type=int, default=None,
                     help="different seeds per task: task t uses seed_base + 100 * t + i, i = 0 .. n_seeds - 1")
     ap.add_argument("--n-seeds", type=int, default=6)
-    ap.add_argument("--exclude-seeds", type=int, nargs="*", default=[0, 42, 101, 202, 303, 404, 505, 606, 9001],
+    ap.add_argument("--exclude-seeds", type=int, nargs="*", default=[0, 42, 101, 202, 303, 404, 505, 606, 8101, 8202, 8303, 8404, 9001],
                     help="seeds that must not be used: 0 is the released data, the others are held-out validation seeds")
     ap.add_argument("--expert-kwargs", default="{}", help="JSON dict passed to ScriptedExpert, for example {\"rot_weight\": 0.03}")
     ap.add_argument("--tasks", type=int, nargs="+", default=list(range(10)))
@@ -102,6 +115,8 @@ def main():
     ap.add_argument("--max-attempts", type=int, default=120, help="attempt limit per (task, seed)")
     ap.add_argument("--max-block-dist", type=float, default=None,
                     help="keep only scenes in which the distance between the red and the yellow block is below this (m)")
+    ap.add_argument("--other-dir-min", type=float, default=None,
+                    help="keep only scenes in which the other block is at this angle (degrees, 0-90) or more from the grasp x axis of the first source block")
     ap.add_argument("--procs", type=int, default=20)
     ap.add_argument("--gpus", type=int, nargs="+", default=[0])
     ap.add_argument("--tag", required=True, help="expert version label written to the sidecar")
