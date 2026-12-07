@@ -1,6 +1,6 @@
 # Results
 
-Status: 2026-12-08 02:06 KST. All 12 training seeds of the final recipe are in this file. The final checkpoint is training seed 4.
+Status: 2026-12-08 02:24 KST. All 12 training seeds of the final recipe are in this file. The final checkpoint is training seed 4.
 
 ## Conditions
 
@@ -127,12 +127,18 @@ It executes 25 steps of each chunk with temporal ensembling. Our numbers are for
 | Image-perturbation probe of g_tr9, 9 conditions, seed 7 (1,800 episodes) | 1,796 | 1,752 |
 | Official script, our three seed sets (6,000 episodes): selection / B / C | 5,991 (1,998 / 1,996 / 1,997) | 5,882 (1,963 / 1,956 / 1,963) |
 | Perturbation tests A to F: A / B / C / D / E / F (500 each) | 2,995: 499 / 500 / 500 / 499 / 499 / 498 | 2,949: 494 / 493 / 494 / 491 / 494 / 483 |
+| The 23-condition test bench (4,600 episodes) | 4,522 (98.3 %) | 4,430 (96.3 %) |
+| – 3 unknown objects on the table | 91.5 % | 87.0 % |
+| – front camera moved by 5 cm | 84.5 % | 95.5 % |
+| – light from the side | 96.5 % | 94.5 % |
+| – camera field of view changed | 100.0 % | 96.5 % |
 
 - The g_tr9 numbers of the first two rows are from the README of its authors. We measured our numbers with their code tree and their probe.
 - We measured g_tr9 on our seed sets with its own code tree and its public checkpoint: 98.0 % on 6,000 episodes.
 - g_tr9 fails most in task 4: 558 of 600. Each other task has 583 or more of 600.
 - On tests A to F, g_tr9 loses about 6 episodes in each test, also in the mild tests A to C. No test shows a collapse. S11 has 2,817 on the same tests.
-- The two test benches for g_tr9 are in work.
+- On the 23-condition test bench, g_tr9 has 94 % to 99 % in all conditions but the unknown objects (87.0 %). Its result for the moved front camera (95.5 %) is the best of the three models.
+- On the 59-condition test bench of S11, g_tr9 has 10,728 of 11,800 (90.9 %). The section "Three models on the 59-condition test bench" gives the groups.
 
 Probe conditions, successes of 200:
 
@@ -142,6 +148,42 @@ Probe conditions, successes of 200:
 | g_tr9 | 198 | 197 | 197 | 192 | 196 | 193 | 194 | 190 | 195 |
 
 - The data generators of g_tr9 and the official script use different random streams, so no training scene of g_tr9 is an evaluation scene.
+
+### Three models on the 59-condition test bench
+
+Tool and conditions as in the S11 section: seed 20261203, 200 episodes for each condition.
+
+| Group (conditions) | This line (seed 4) | S11 | g_tr9 |
+|---|---|---|---|
+| All (59), episodes of 11,800 | 10,690 (90.6 %) | 11,507 (97.5 %) | 10,728 (90.9 %) |
+| No change (1) | 100 % | 100 % | 96.0 % |
+| Camera image (28) | 98.2 % | 98.2 % | 93.8 % |
+| Camera calibration (6) | 86.8 % | 94.9 % | 92.4 % |
+| Timing (17) | 92.8 % | 96.9 % | 89.5 % |
+| Joint readings (5) | 43.2 % | 97.7 % | 75.3 % |
+| Actuation (2) | 89.5 % | 99.0 % | 94.2 % |
+
+| Condition, successes of 200 | This line (seed 4) | S11 | g_tr9 |
+|---|---|---|---|
+| Offset of the joint readings, ±0.02 rad | 82 | 200 | 168 |
+| Offset of the joint readings, ±0.05 rad | 10 | 199 | 131 |
+| Noise on the joint readings, 0.03 rad | 146 | 200 | 192 |
+| Front image moved by 24 pixels | 91 | 149 | 173 |
+| Front image turned by 10° | 166 | 193 | 180 |
+| Action delay of 12 steps, no compensation | 123 | 180 | 105 |
+
+- S11 is the best model on this test bench. This line and g_tr9 have the same total.
+- This line is equal to S11 on the 28 camera-image conditions, and it is the weakest of the three on the joint readings.
+- g_tr9 is the best of the three for a large shift of the front image.
+
+### Summary of the three models
+
+| Test | This line (seed 4) | S11 | g_tr9 |
+|---|---|---|---|
+| Official script, our seed sets | 5,991 of 6,000 | 4,492 of 4,500 (this line: 4,493) | 5,882 of 6,000 |
+| Perturbation tests A to F (3,000) | 2,995 | 2,817 | 2,949 |
+| 23-condition test bench (4,600) | 4,522 | 4,323 | 4,430 |
+| 59-condition test bench (11,800) | 10,690 | 11,507 | 10,728 |
 
 ### Review of the public dataset of g_tr9
 
@@ -157,6 +199,7 @@ The authors of g_tr9 published their 7,949 generated episodes (91 GiB). We exami
 
 - All 7,949 files have the correct format, the same instruction text as ours and the correct task number.
 - The expert of g_tr9 moves faster than ours, and its command is 2.3 times farther ahead of the arm than ours.
+- The 500 TA demonstrations have 187 steps (374 for task 4), a mean joint step of 0.019 to 0.024 rad and a gap of 0.061 to 0.070 rad. Our expert is close to the TA expert in all three values.
 - For this reason we do not mix these episodes into the final recipe: the model would get two different action styles for the same scene. The authors of g_tr9 found the same effect for a mix of expert speeds. Our earlier mix with 1,500 demonstrations of another teammate gave no gain.
 - `g5` is the only part with content that our data does not have (light, floor colour, small camera changes at render time). We keep it as a candidate. The decision waits for the six runs with randomized data of another teammate.
 
