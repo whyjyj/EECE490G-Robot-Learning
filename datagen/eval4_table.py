@@ -2,7 +2,7 @@
 import sys, os
 run = sys.argv[1]; tot = 0; cls = {}
 for s in (42, 101, 202, 303):
-    p = f"/path/to/RL-Final/datagen/logs/diagcol_{run}_seed{s}_replan10_nosnap.log"
+    p = f"/path/to/Robot-Learning/datagen/logs/diagcol_{run}_seed{s}_replan10_nosnap.log"
     if not os.path.exists(p): print(s, "missing"); continue
     L = [l.split() for l in open(p, errors="ignore").read().splitlines()]
     h = next(l for l in L if l and l[0] == "task"); i = L.index(h); rows = L[i + 1:i + 12]

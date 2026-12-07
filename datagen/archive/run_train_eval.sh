@@ -1,11 +1,11 @@
 #!/bin/bash
 # Train one model with the unmodified train.py, then evaluate it with the official evaluate_multitask.py.
 # Usage: run_train_eval.sh MODEL GPU RUN_NAME DATA EPISODES_PER_TASK [EVAL_SEEDS, default "42"]
-# Logs:   ~/RL-Final/datagen/logs/train_RUN_NAME.log|.err and eval_RUN_NAME_seedS.log|.err
+# Logs:   ~/Robot-Learning/datagen/logs/train_RUN_NAME.log|.err and eval_RUN_NAME_seedS.log|.err
 # Output: /path/to/data/checkpoints/RUN_NAME
 set -u
 MODEL=$1; GPU=$2; RUN=$3; DATA=$4; EPT=$5; SEEDS=${6:-42}
-ROOT=/path/to/RL-Final; LOGS=$ROOT/datagen/logs; OUT=/path/to/data/checkpoints/$RUN
+ROOT=/path/to/Robot-Learning; LOGS=$ROOT/datagen/logs; OUT=/path/to/data/checkpoints/$RUN
 cd $ROOT/RL_project || exit 1
 echo "start $(date '+%F %T') model=$MODEL gpu=$GPU data=$DATA episodes_per_task=$EPT out=$OUT" > $LOGS/train_$RUN.log
 CUDA_VISIBLE_DEVICES=$GPU PYTHONUNBUFFERED=1 ../.venv/bin/python train.py --model "$MODEL" --data "$DATA" \

@@ -14,7 +14,7 @@ i=0
 for P in "$P1" "$P2" "$P3"; do
   G=${GPUS[$i]}; i=$((i+1))
   L=$T/results/log_${RUN}_part$i.txt
-  CUDA_VISIBLE_DEVICES=$G MUJOCO_GL=egl MUJOCO_EGL_DEVICE_ID=$G PYTHONUNBUFFERED=1 ~/RL-Final/.venv/bin/python tools/robust_eval.py \
+  CUDA_VISIBLE_DEVICES=$G MUJOCO_GL=egl MUJOCO_EGL_DEVICE_ID=$G PYTHONUNBUFFERED=1 ~/Robot-Learning/.venv/bin/python tools/robust_eval.py \
     --ckpt-dir $N --seed 1234 --episodes 20 --procs 4 --conditions $P --tag part$i --out $T/results > $L 2>&1 &
 done
 wait

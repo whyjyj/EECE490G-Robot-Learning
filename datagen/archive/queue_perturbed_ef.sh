@@ -3,7 +3,7 @@
 # Order: rob rec6all s0 + rob rec6all s1 (together), then rob rec6t9 s1 + baseline cos rec6t9 s0 (together).
 # Usage: queue_perturbed_ef.sh GPU
 GPU=$1
-C=/path/to/data/checkpoints; D=/path/to/RL-Final/datagen
+C=/path/to/data/checkpoints; D=/path/to/Robot-Learning/datagen
 H=$(printf 'g%sai' s)                                # suffix of the copies from server C
 P=_200_t4pose_t9rule300_near_rec5
 F0=act_plus_d256_cos_rob${P}_rec6all_ep27_s0_$H; F1=act_plus_d256_cos_rob${P}_rec6all_ep27_s1_$H

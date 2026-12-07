@@ -4,7 +4,7 @@
 # Since 18:50 on 12-02 (coordinator): a second pass at replan 20 (official on four seeds, then diagnose classes); report logs/report_r20_RUN.txt.
 # Usage: eval_sel.sh RUN GPU      Then: python eval_sel_table.py RUN ; python replan_official_table.py RUN
 RUN=$1; GPU=$2
-cd /path/to/RL-Final/datagen
+cd /path/to/Robot-Learning/datagen
 for S in 42 101 202 303; do bash eval_nosnap_official.sh $RUN $GPU $S & done; wait
 bash eval4.sh $RUN $GPU 5
 bash eval_replan_official.sh $RUN $GPU 20

@@ -1,6 +1,6 @@
 """Is the released hover command a fixed point of a clipped damped solver? Evaluate the solver step at the released joints."""
 import sys
-sys.path.insert(0, "/path/to/RL-Final/datagen")
+sys.path.insert(0, "/path/to/Robot-Learning/datagen")
 import numpy as np, mujoco
 from fit_ik import load_cases, grasp_R
 np.set_printoptions(precision=5, suppress=True, linewidth=220)

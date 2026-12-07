@@ -1,6 +1,6 @@
 """Which objective gives the released converged hover joints (joint 5 at its limit)? Bounded least squares, several weights."""
 import sys
-sys.path.insert(0, "/path/to/RL-Final/datagen")
+sys.path.insert(0, "/path/to/Robot-Learning/datagen")
 import numpy as np, mujoco
 from fit_ik import load_cases, grasp_R, REL_Z, IK
 np.set_printoptions(precision=5, suppress=True, linewidth=220)

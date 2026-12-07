@@ -1,6 +1,6 @@
 """Task 4, second pick: which of the equivalent yaws does the released expert use? And where does my j6 differ?"""
 import sys, json
-sys.path.insert(0, "/path/to/RL-Final/datagen")
+sys.path.insert(0, "/path/to/Robot-Learning/datagen")
 import numpy as np
 from fit_ik import load_cases
 np.set_printoptions(precision=3, suppress=True, linewidth=220)

@@ -1,6 +1,6 @@
 """Waypoint hypothesis with the corrected hover height: q_wp = K damped iterations from a fixed seed, clip inside or at the end."""
 import sys
-sys.path.insert(0, "/path/to/RL-Final/datagen")
+sys.path.insert(0, "/path/to/Robot-Learning/datagen")
 import numpy as np, mujoco
 from fit_ik import load_cases, grasp_R, REL_Z
 np.set_printoptions(precision=5, suppress=True, linewidth=220)

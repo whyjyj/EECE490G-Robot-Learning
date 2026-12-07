@@ -4,7 +4,7 @@
 # Part rec_v5: tasks 0-3 and 5-9. Part rec_v5_t4: task 4 with the pose yaw rule.
 # Usage: gen_rec_v5.sh GPU [PROCS 8] [TMUX_SESSION_TO_WAIT_FOR]
 GPU=$1; PROCS=${2:-8}; WAIT=${3:-}
-cd /path/to/RL-Final/datagen
+cd /path/to/Robot-Learning/datagen
 if [ -n "$WAIT" ]; then while tmux has-session -t "$WAIT" 2>/dev/null; do sleep 30; done; fi
 gen() {  # NAME TASKS EXPERT_KWARGS
   ../.venv/bin/python gen_recovery.py --out /path/to/data2/piper_gen/$1 --ckpt /path/to/data/checkpoints/act_plus_d256_200 \

@@ -1,7 +1,7 @@
 """Reachability of a straight-down grasp as a function of block radius: residual tilt and position error of the
 converged, joint-limited IK at the grasp point (z = 0.025) and at the hover point, and which joints sit on a limit."""
 import sys
-sys.path.insert(0, "/path/to/RL-Final/datagen")
+sys.path.insert(0, "/path/to/Robot-Learning/datagen")
 from expert import ScriptedExpert, IKSolver, grasp_rotation, env
 import numpy as np, mujoco
 np.set_printoptions(precision=3, suppress=True, linewidth=200)

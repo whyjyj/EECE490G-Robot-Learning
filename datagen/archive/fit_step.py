@@ -1,6 +1,6 @@
 """Single-step identification: which seed and iteration count reproduce individual released commands?"""
 import sys
-sys.path.insert(0, "/path/to/RL-Final/datagen")
+sys.path.insert(0, "/path/to/Robot-Learning/datagen")
 import numpy as np, mujoco
 from fit_ik import load_cases, grasp_R, slerp, smooth, SEG, STARTS, REL_Z
 np.set_printoptions(precision=5, suppress=True, linewidth=220)

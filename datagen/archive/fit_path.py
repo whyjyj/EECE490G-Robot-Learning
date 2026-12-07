@@ -1,7 +1,7 @@
 """Hypothesis: each segment interpolates in Cartesian space from FK(measured q) to FK(q_goal), q_goal = a stored waypoint
 joint vector, and the per-step IK converges. Test with the released end-of-segment commands as q_goal."""
 import sys
-sys.path.insert(0, "/path/to/RL-Final/datagen")
+sys.path.insert(0, "/path/to/Robot-Learning/datagen")
 import numpy as np, mujoco
 from fit_ik import load_cases, slerp, smooth, SEG, STARTS
 np.set_printoptions(precision=5, suppress=True, linewidth=220)

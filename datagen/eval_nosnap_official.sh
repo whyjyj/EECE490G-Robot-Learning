@@ -4,7 +4,7 @@
 # Usage: eval_nosnap_official.sh RUN GPU "SEEDS"      Logs: logs/eval_RUN_nosnap_seedS.log
 RUN=$1; GPU=$2; SEEDS=$3
 C=/path/to/data/checkpoints; N=$C/${RUN}_nosnap
-cd /path/to/RL-Final/RL_project
+cd /path/to/Robot-Learning/RL_project
 if [ ! -d $N ]; then
   mkdir $N
   for f in weights.safetensors normalization.npz vocab.json; do ln -s $C/$RUN/$f $N/$f; done

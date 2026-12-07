@@ -1,7 +1,7 @@
 #!/bin/bash
 # GPU 5 follow-up (coordinator, 12-02): after the 200_t4pose evaluations (official + eval_sel.sh) start training seed 1 of the v4 view.
 # It also waits for the cache of the v4 view (the first v4 run builds it; two builders at once would collide).
-cd /path/to/RL-Final/datagen
+cd /path/to/Robot-Learning/datagen
 while tmux has-session -t =r9-bd200t4 2>/dev/null; do sleep 30; done
 R=results/diag_act_plus_d256_200_t4pose_seed303_replan10_nosnap.json
 sleep 5

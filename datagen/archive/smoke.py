@@ -1,6 +1,6 @@
 """Milestone (a): run the expert end to end on one task with a new seed, with rendering."""
 import sys, time
-sys.path.insert(0, "/path/to/RL-Final/datagen")
+sys.path.insert(0, "/path/to/Robot-Learning/datagen")
 from expert import ScriptedExpert, run_episode, env
 import numpy as np, mujoco
 tid, seed, n = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])

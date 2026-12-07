@@ -3,7 +3,7 @@
 # (replan 10, no snap) on seeds 42, 101, 202, 303 with diagnose_policy.py (50 episodes each).
 # Usage: run_t9screen.sh NAME GPU [WAIT_CMD]     NAME = view name under /path/to/data/piper_gen; WAIT_CMD is polled until it fails
 NAME=$1; GPU=$2; WAITC=${3:-}
-ROOT=/path/to/RL-Final; LOGS=$ROOT/datagen/logs; OUT=/path/to/data/checkpoints/$NAME
+ROOT=/path/to/Robot-Learning; LOGS=$ROOT/datagen/logs; OUT=/path/to/data/checkpoints/$NAME
 if [ -n "$WAITC" ]; then while eval "$WAITC"; do sleep 30; done; fi
 cd $ROOT/RL_project
 echo "start $(date '+%F %T') gpu=$GPU" > $LOGS/train_$NAME.log

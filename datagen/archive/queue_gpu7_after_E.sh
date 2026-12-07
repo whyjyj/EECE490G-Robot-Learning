@@ -2,7 +2,7 @@
 # GPU 7 after screen run E (coordinator, 12-02 17:20, guard changed 18:05). E >= 196 of 200 (diagnose, four seeds): R0 with t9 = 450 rule episodes.
 # Otherwise: R0 + near selection + 209 rec5 segments. Guard loop: start when the last R0 epoch is below 1,750 s; give up at 23:00 on 12-02.
 # Log: logs/queue_gpu7_after_E.log
-cd /path/to/RL-Final/datagen; P=/path/to/data/piper_gen; L=logs/queue_gpu7_after_E.log
+cd /path/to/Robot-Learning/datagen; P=/path/to/data/piper_gen; L=logs/queue_gpu7_after_E.log
 R0=logs/train_act_plus_d256_200_t4pose_t9rule300_ep27.log
 while tmux has-session -t =q-gpu7 2>/dev/null; do sleep 30; done
 E=$(../.venv/bin/python -c "

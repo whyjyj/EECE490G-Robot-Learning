@@ -1,7 +1,7 @@
 #!/bin/bash
 # Queue for GPU 6: when the training of act_plus_d256_200 has ended and the sweeps are done, remove the image cache of episodes 150-199
 # of v2_train (45 GiB, rebuildable by train.py; only an --episodes-per-task 200 run on v2_train reads it), then start the all-in run.
-cd /path/to/RL-Final/datagen; L=logs/queue_allin.log; P=/path/to/data/piper_gen
+cd /path/to/Robot-Learning/datagen; L=logs/queue_allin.log; P=/path/to/data/piper_gen
 while ! grep -q '^end' logs/train_act_plus_d256_200.log; do sleep 60; done
 while tmux has-session -t sweep-a 2>/dev/null || tmux has-session -t sweep-b 2>/dev/null; do sleep 30; done
 if pgrep -af "train.py" | grep -- "--data $P/v2_train " | grep -qE -- "--episodes-per-task (1[6-9][0-9]|[2-9][0-9][0-9])"; then

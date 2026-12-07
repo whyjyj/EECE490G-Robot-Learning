@@ -254,7 +254,7 @@ For one seed, tasks 0-4 have the same scene sequence. Tasks 5 and 6 share a sequ
 
 ## Commands
 
-Set `MUJOCO_GL=egl` for all commands. Use the Python of `~/RL-Final/.venv`.
+Set `MUJOCO_GL=egl` for all commands. Use the Python of `~/Robot-Learning/.venv`.
 
 ### Expert
 

@@ -1,0 +1,2 @@
+act_plus_d256_cos_rob2_200_t4pose_t9rule300_near_rec5_rec6all_n9d_ep27_s11_serverC replan 10: 494 / 498 / 498 / 498 = 1988 | t9 197/200
+act_plus_d256_cos_rob2_200_t4pose_t9rule300_near_rec5_rec6all_n9d_ep27_s11_serverC replan 20: 496 / 498 / 497 / 500 = 1991 | t9 200/200

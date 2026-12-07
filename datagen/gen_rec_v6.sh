@@ -5,7 +5,7 @@
 # Part rec_v6 / rec_v6_t4: tasks 1, 3 and task 4 (pose rule) with the rec5 policy at replan 20 (seeds 5051-5060).
 # Usage: gen_rec_v6.sh GPU [PROCS 8]
 GPU=$1; PROCS=${2:-8}; C=/path/to/data/checkpoints
-cd /path/to/RL-Final/datagen
+cd /path/to/Robot-Learning/datagen
 gen() {  # NAME CKPT TASKS SEEDS MAX_ATTEMPTS EXPERT_KWARGS
   ../.venv/bin/python gen_recovery.py --out /path/to/data2/piper_gen/$1 --ckpt $C/$2 --seeds $4 --tasks $3 \
     --per-seed 100 --max-attempts $5 --p-missed 0.7 --p-stall 0.3 --stall-window 20 --replan-every 20 --no-model-snap \

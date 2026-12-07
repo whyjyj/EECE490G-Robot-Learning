@@ -1,7 +1,7 @@
 """For every released episode matched to a seed-0 scene: commanded Cartesian targets at the end of each segment,
 joint-limit hits, and which of the 4 equivalent yaws the gripper uses."""
 import sys, json, glob, os
-sys.path.insert(0, "/path/to/RL-Final/RL_project")
+sys.path.insert(0, "/path/to/Robot-Learning/RL_project")
 import numpy as np, mujoco, env
 np.set_printoptions(precision=4, suppress=True, linewidth=220)
 rows = json.load(open("analysis/full_stats.json"))

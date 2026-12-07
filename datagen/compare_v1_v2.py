@@ -1,6 +1,6 @@
 """Action difference between expert v1 (rot_weight 1.0) and v2 (rot_weight 0.03) on the same scenes, by source-block radius."""
 import sys, json
-sys.path.insert(0, "/path/to/RL-Final/datagen")
+sys.path.insert(0, "/path/to/Robot-Learning/datagen")
 from multiprocessing import Pool
 def work(args):
     tid, seed, n = args
@@ -23,7 +23,7 @@ if __name__ == "__main__":
     import numpy as np
     np.set_printoptions(precision=4, suppress=True, linewidth=200)
     with Pool(20) as p: rows = [r for part in p.map(work, [(t, s, 60) for t in (0, 1, 5, 7, 9) for s in (404, 505)]) for r in part]
-    json.dump(rows, open("/path/to/RL-Final/datagen/results/compare_v1_v2.json", "w"))
+    json.dump(rows, open("/path/to/Robot-Learning/datagen/results/compare_v1_v2.json", "w"))
     print("radius bin | scenes | mean abs joint diff [rad] | mean of per-episode max | largest max | per joint | by phase hover/descend/close/lift/carry/lower/open/retreat")
     for a, b in ((0, 0.30), (0.30, 0.38), (0.38, 0.44), (0, 0.44), (0.44, 0.47), (0.47, 0.6)):
         rr = [r for r in rows if a <= r["r"] < b]

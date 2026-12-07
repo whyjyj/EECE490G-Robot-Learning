@@ -3,7 +3,7 @@
 # It makes RUN_nosnap_r20 (links to the weights; config.json with grip_snap false, replan_every 20) if it does not exist.
 # Usage: eval_perturbed_run.sh RUN GPU "SETS"      Logs: logs/eval_perturbedK_RUN_nosnap_r20_seed42.log
 RUN=$1; GPU=$2; SETS=$3
-C=/path/to/data/checkpoints; D=/path/to/RL-Final/datagen; N=$C/${RUN}_nosnap_r20
+C=/path/to/data/checkpoints; D=/path/to/Robot-Learning/datagen; N=$C/${RUN}_nosnap_r20
 cd $D/../RL_project
 if [ ! -d $N ]; then
   mkdir $N
