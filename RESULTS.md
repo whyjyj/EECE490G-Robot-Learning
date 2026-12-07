@@ -1,6 +1,6 @@
 # Results
 
-Status: 2026-12-08 00:19 KST. All 12 training seeds of the final recipe are in this file. The final checkpoint is training seed 4.
+Status: 2026-12-08 01:47 KST. All 12 training seeds of the final recipe are in this file. The final checkpoint is training seed 4.
 
 ## Conditions
 
@@ -48,7 +48,7 @@ Status: 2026-12-08 00:19 KST. All 12 training seeds of the final recipe are in t
 | – 3 unknown objects on the table | 91.5 % | 90.5 % | 84.0 % | 88.0 % |
 | – front camera moved by 5 cm | 84.5 % | 85.5 % | 89.5 % | 83.5 % |
 | – arm servo gain ×0.7 | 96.0 % | 93.5 % | 94.5 % | 91.0 % |
-| Official script on seeds 1001, 2002, 5005, 6006 (2,000 episodes) | not run | not run | 1,995 (99.75 %) | not run |
+| Official script on seeds 1001, 2002, 5005, 6006 (2,000 episodes) | 1,996 (99.8 %) | not run | 1,995 (99.75 %) | not run |
 
 - The test bench is `robustness_toolkit/tools/robust_eval.py` in the team dataset (seed 1234, 20 episodes per task and condition).
   It changes the simulator: light, camera pose, floor and object colour, distractors, sensor noise, action delay, physics.
@@ -68,16 +68,78 @@ S11 is the other final model of the team (branch `team06-final-s11` of the team 
 | Scene list of S11: random (2,400 scenes) | 2,396 | 2,399 |
 | Time per control step on one RTX 3090, mean / maximum | 1.2 ms / 19.1 ms | 18.9 ms / 29.1 ms |
 | Official script, seed 42 and our sets B and C (4,500 episodes) | 4,493 | 4,492 |
-| Perturbation tests A to F (3,000 episodes) | 2,995 | in work |
-| The 23-condition test bench (4,600 episodes) | 4,522 | in work |
-| The 59-condition test bench of S11 | in work | in work |
+| Perturbation tests A to F: A / B / C / D / E / F (500 each) | 499 / 500 / 500 / 499 / 499 / 498 | 498 / 499 / 500 / 473 / in work / 474 |
+| The 23-condition test bench (4,600 episodes) | 4,522 (98.3 %) | 4,323 (94.0 %) |
+| – light from the side | 96.5 % | 62.5 % |
+| – camera field of view changed | 100.0 % | 39.0 % |
+| – front camera moved by 5 cm | 84.5 % | 68.0 % |
+| – 3 unknown objects on the table | 91.5 % | 95.5 % |
+| – arm servo gain ×0.7 | 96.0 % | 100.0 % |
+| The 59-condition test bench of S11 (11,800 episodes) | 10,690 (90.6 %) | 11,507 (97.5 %) |
+| – its 34 camera and calibration conditions, mean | 96.2 % | 97.6 % |
 
 - The S11 numbers of the first four rows are from the files of its authors. We measured the other numbers.
-- The two models are equal on the tests that are complete: the differences are 1 to 3 episodes.
+- The two models are equal on the official script and on the scene lists: the differences are 1 to 3 episodes.
+- The two test benches give opposite results. On the 23-condition test bench this line is higher (98.3 % against 94.0 %). On the 59-condition test bench S11 is higher (97.5 % against 90.6 %).
+- The 23-condition test bench changes the simulator scene (light, camera pose, objects). S11 is weak there for side light and for camera changes.
+- The 59-condition test bench changes images, joint readings and timing. This line is weak there for errors in the joint readings. The next section gives the conditions.
+- On tests D and F, S11 fails most in tasks 4 and 9.
 - On sets B and C the two models have the same sums (1,996 and 1,997). S11 fails in tasks 4, 7, 9 and 5. Our model fails one or two times in tasks 2, 3, 4, 5, 6 and 9.
 - All our failures on the 7 seeds of S11 are in task 4.
 - Our model predicts one time per 20 control steps, and S11 predicts at each step. One prediction takes about the same time in the two models.
 - The CPU of the server was busy during the time measurement, so the two times are upper limits.
+
+### The 59-condition test bench of S11
+
+Tool: `tools/eval_robust.py` of the S11 branch, seed 20261203, 10 tasks × 20 episodes for each condition (200 episodes).
+The table shows the conditions where the two models differ by 5 episodes or more.
+
+| Condition | This line (seed 4) | S11 |
+|---|---|---|
+| Constant offset of the joint readings, ±0.02 rad | 82 | 200 |
+| Constant offset of the joint readings, ±0.05 rad | 10 | 199 |
+| Constant offset of the joint readings, ±0.10 rad | 0 | 178 |
+| Noise on the joint readings, 0.01 rad | 194 | 200 |
+| Noise on the joint readings, 0.03 rad | 146 | 200 |
+| Front image moved by 24 pixels | 91 | 149 |
+| Front image turned by 10° | 166 | 193 |
+| Action delay of 8 / 10 / 12 steps, no compensation | 163 / 139 / 123 | 180 / 180 / 180 |
+| Action noise 0.03 | 159 | 196 |
+| Brightness, levels 2 and 3 | 197 / 190 | 190 / 185 |
+| Blur, level 5 | 183 | 174 |
+| Occlusion, two levels | 199 / 183 | 191 / 177 |
+| Action delay of 5 steps, no compensation | 196 | 185 |
+
+- **The main weakness of this line is an error in the joint readings.** An offset of 0.02 rad (about 1°) is sufficient for a failure. The probable cause: the policy takes the arm pose from the joint state and not from the images.
+- S11 trains with noise and with an offset on the joint state (`state_noise` 0.02, `state_bias` 0.03). This line did not.
+- The test adds the offset to the observation only. On a real arm an encoder offset changes the reading and the command together. Thus the number is not a direct prediction for the real robot.
+- With a compensated action delay, the two models are equal (197 to 200).
+- **Action from this result (2026-12-08 01:04):** the new class `act_plus_d256_cos_rob2s` adds the same joint-state augmentation to `rob2`. Five runs are in training (3 on the final view, 2 on the view without the near-block scenes). No result yet.
+
+## Cross-evaluation with team model g_tr9
+
+g_tr9 is a third model of the team: class `act_g3`, two ResNet18 with ImageNet weights, `d_model` 384, 45.16M parameters, 173 MB, 8,449 training episodes.
+It executes 25 steps of each chunk with temporal ensembling. Our numbers are for training seed 4.
+
+| Test | This line (seed 4) | g_tr9 |
+|---|---|---|
+| Official script, the 4 evaluation seeds of g_tr9: 1001, 2002, 5005, 6006 (2,000 episodes) | 1,996 (499 / 498 / 500 / 499) | 1,967 (494 / 494 / 487 / 492) |
+| Image-perturbation probe of g_tr9, 9 conditions, seed 7 (1,800 episodes) | 1,796 | 1,752 |
+| Official script, our three seed sets (6,000 episodes): selection / B / C | 5,991 (1,998 / 1,996 / 1,997) | 5,882 (1,963 / 1,956 / 1,963) |
+
+- The g_tr9 numbers of the first two rows are from the README of its authors. We measured our numbers with their code tree and their probe.
+- We measured g_tr9 on our seed sets with its own code tree and its public checkpoint: 98.0 % on 6,000 episodes.
+- g_tr9 fails most in task 4: 558 of 600. Each other task has 583 or more of 600.
+- Tests A to F and the two test benches for g_tr9 are in work.
+
+Probe conditions, successes of 200:
+
+| Model | none | dark | bright | warm | desat | noise | blur | shift | combo |
+|---|---|---|---|---|---|---|---|---|---|
+| This line (seed 4) | 199 | 200 | 200 | 199 | 199 | 199 | 200 | 200 | 200 |
+| g_tr9 | 198 | 197 | 197 | 192 | 196 | 193 | 194 | 190 | 195 |
+
+- The data generators of g_tr9 and the official script use different random streams, so no training scene of g_tr9 is an evaluation scene.
 
 ## Recipes that we compared
 
@@ -86,8 +148,8 @@ The numbers are 3-set sums of single training seeds, 27 epochs.
 | Recipe | 3-set sums | Test F (of 500) |
 |---|---|---|
 | `rob2`, view with near-block scenes (final recipe) | 5,991 / 5,987 / 5,985 / 5,979 / 5,978 / 5,978 / 5,976 / 5,975 / 5,972 / 5,958 | 493 to 499 |
-| `rob2`, view without the 300 near-block scenes | 5,977 / 5,966 / 5,964 / 5,963 / 5,959 / 5,958 | 494 to 499 |
-| `rob`, view without the 300 near-block scenes | 5,992 / 5,991 / 5,983 / 5,983 / 5,981 / 5,970 / 5,970 / 5,952 | 421 to 474 |
+| `rob2`, view without the 300 near-block scenes | 5,977 / 5,967 / 5,966 / 5,964 / 5,963 / 5,959 / 5,958 | 494 to 499 |
+| `rob`, view without the 300 near-block scenes | 5,992 / 5,991 / 5,983 / 5,983 / 5,981 / 5,975 / 5,970 / 5,970 / 5,952 | 421 to 474 |
 | `rob`, view with near-block scenes | 5,985 (one seed; five more seeds have 1,984 to 1,993 on the selection set) | 444 to 466 |
 | `rob15`, view without the 300 near-block scenes | 5,978 / 5,976 / 5,963 | 491 to 497 |
 | no augmentation (`act_plus_d256_cos`) | selection set 1,987 to 1,996 | 0 |

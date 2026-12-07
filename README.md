@@ -3,7 +3,7 @@
 This repository holds the code, the data recipes and the results of one of the model lines of Team 6 for the Robot Learning final project.
 The task is language-conditioned pick-and-place with a simulated Agilex Piper arm in MuJoCo (10 tasks).
 
-Status: 2026-12-08 00:19 KST. The numbers of all runs are in [`RESULTS.md`](RESULTS.md).
+Status: 2026-12-08 01:47 KST. The numbers of all runs are in [`RESULTS.md`](RESULTS.md).
 
 ## 요약 (팀원용)
 
@@ -12,7 +12,10 @@ Status: 2026-12-08 00:19 KST. The numbers of all runs are in [`RESULTS.md`](RESU
 - **견고성**: 카메라 이미지 교란 6종에서 3,000회 중 2,995회 성공. 다른 팀원의 강건성 도구(23개 조건)에서는 98.3 %.
 - **약점**: 테이블 위 방해 물체(91.5 %)와 정면 카메라 5 cm 이동(84.5 %).
 - **보류 시드 9001**: 최종 체크포인트로 한 번만 평가했고 500회 모두 성공했습니다.
-- **S11과의 교차 평가**: S11의 평가 시드 7개에서 우리 3,495 / 3,500, S11 3,494. 나머지 비교는 진행 중이며 `RESULTS.md`에 표가 있습니다.
+- **S11과의 교차 평가**: 공식 평가에서는 동률입니다 (S11의 시드 7개에서 우리 3,495 / 3,500, S11 3,494). S11의 59개 조건 강건성 도구에서는 우리 90.6 %, S11 97.5 %입니다.
+- **새로 확인한 약점**: 관절 값에 ±0.02 rad 오차를 넣으면 우리 모델은 200회 중 82회만 성공합니다 (S11 200회). 같은 증강을 넣은 변형 `rob2s`를 학습 중입니다.
+- **g_tr9와의 교차 평가**: g_tr9의 평가 시드 4개에서 우리 1,996 / 2,000 (g_tr9 1,967), g_tr9의 이미지 교란 검사에서 우리 1,796 / 1,800 (g_tr9 1,752), 우리 시드 12개에서 우리 5,991 / 6,000 (g_tr9 5,882).
+- **팀원 강건성 도구(23개 조건)**: 우리 98.3 %, S11 94.0 %. S11은 옆 조명(62.5 %)과 카메라 화각 변경(39.0 %)에 약합니다.
 - **어디를 보면 되나**: 결과는 `RESULTS.md`, 재현 방법은 아래 3장, 데이터 설명은 `data_recipes/README.md`.
 
 ## 1. At a glance
@@ -43,7 +46,8 @@ Conditions of all numbers: the unmodified `evaluate_multitask.py` and the defaul
 | Official evaluation by its own authors | 5,991 of 6,000 on 12 seeds | 3,494 of 3,500 on 7 seeds |
 
 - The two lines used different evaluation seeds, so the two scores in this table are not a comparison.
-- Cross-evaluation: on the 7 seeds of S11, this line has 3,495 of 3,500 and S11 has 3,494. `RESULTS.md` has the table. Some rows are in work.
+- Cross-evaluation: on the 7 seeds of S11, this line has 3,495 of 3,500 and S11 has 3,494. On the 59-condition test bench of S11, this line has 90.6 % and S11 has 97.5 %. `RESULTS.md` has the tables. Some rows are in work.
+- A third model of the team is g_tr9 (ImageNet ResNet18, 45.16M parameters). `RESULTS.md` has the cross-evaluation with it.
 
 ## 2. Repository layout
 
@@ -134,6 +138,7 @@ All our classes in `model.py` have the same network. They differ only in trainin
 | `act_plus_d256_cos_rob2` | The same augmentation with wider colour ranges: hue ±0.2 rad, saturation ±50 %, RGB gain ±20 %, brightness and contrast ±40 %. **This is the class of the final recipe.** |
 | `act_plus_d256_cos_rob15` | Colour ranges between `rob` and `rob2`. |
 | `act_plus_d256_cos_rob3`, `act_plus_d256_cos_rob3g` | `rob2` + pasted distractor shapes; `rob3g` adds a small projective warp of the front image. In training since 2026-12-07; no result yet. |
+| `act_plus_d256_cos_rob2s`, `act_plus_d256_cos_rob3s` | `rob2` or `rob3` + joint-state augmentation: an offset of ±0.03 rad on each joint reading and small noise. In training since 2026-12-08; no result yet. |
 
 `model.py` holds more classes from earlier experiments (wider network, FiLM, 15×20 token grid, DINOv2 encoder, ImageNet weights). `RESULTS.md` says which of them gave no gain.
 
@@ -163,4 +168,5 @@ A scripted IK expert of our own made all 3,289 episodes in the project simulator
 
 - All results are simulation results.
 - Weak conditions of the candidate on the teammate's test bench: 3 unknown objects on the table (91.5 %), front camera moved by 5 cm (84.5 %), arm servo gain ×0.7 (96.0 %).
+- The candidate fails when the joint readings have an offset: 82 of 200 at ±0.02 rad on the test bench of S11.
 - The scores on the selection seeds are optimistic, because we selected with them. Sets B and C came later. Seed 9001 was not part of the selection.

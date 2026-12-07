@@ -1266,3 +1266,41 @@ class ACTPlusD256CosRob3G(ACTPlusD256CosRob3):
     Reason: the rob2 policy is weak when the front camera moves by 5 cm. Same network, parameters, loss and inference."""
 
     keystone = 0.05
+
+
+# Joint std (rad) of the training states of view near_rec5_rec6all_n9d (normalization.npz of the seed-4 run).
+# Used only to give the state offset of _state_aug in rad; it has no effect on the network or on inference.
+_STATE_STD_RAD = (0.5625, 0.2336, 0.2668, 0.0843, 0.2749, 0.7454)
+
+
+def _state_aug(state, bias=0.03, noise=0.02):
+    """Joint-state augmentation for training. state: (B, 7), normalized (joints 1-6 + gripper).
+    Each sample gets one offset per joint, uniform in +-bias rad (joints only, not the gripper), plus Gaussian
+    noise with sigma `noise` in normalized units on all 7 values. The action targets do not change."""
+    off = torch.zeros_like(state)
+    std = torch.tensor(_STATE_STD_RAD, device=state.device, dtype=state.dtype)
+    off[..., :6] = (torch.rand_like(state[..., :6]) * 2 - 1) * bias / std
+    return state + off + noise * torch.randn_like(state)
+
+
+@register_model("act_plus_d256_cos_rob2s")
+class ACTPlusD256CosRob2S(ACTPlusD256CosRob2):
+    """act_plus_d256_cos_rob2 plus joint-state augmentation (_state_aug: offset +-0.03 rad per joint, noise 0.02), in training only.
+    Reason: the rob2 policy fails when the joint readings have a constant offset of 0.02 rad (82 of 200 on the test bench
+    of team model S11), because it copies the state into the action. Same network, parameters, loss and inference."""
+
+    def compute_loss(self, batch):
+        if self.training:
+            batch = dict(batch, state=_state_aug(batch["state"]))
+        return super().compute_loss(batch)
+
+
+@register_model("act_plus_d256_cos_rob3s")
+class ACTPlusD256CosRob3S(ACTPlusD256CosRob3):
+    """act_plus_d256_cos_rob3 (rob2 + pasted distractor shapes) plus the joint-state augmentation of rob2s, in training only.
+    Same network, parameters, loss and inference."""
+
+    def compute_loss(self, batch):
+        if self.training:
+            batch = dict(batch, state=_state_aug(batch["state"]))
+        return super().compute_loss(batch)
