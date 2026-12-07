@@ -1,6 +1,6 @@
 # Results
 
-Status: 2026-12-08 02:24 KST. All 12 training seeds of the final recipe are in this file. The final checkpoint is training seed 4.
+Status: 2026-12-08 02:34 KST. All 12 training seeds of the final recipe are in this file. The final checkpoint is training seed 4.
 
 ## Conditions
 
@@ -173,7 +173,7 @@ Tool and conditions as in the S11 section: seed 20261203, 200 episodes for each 
 | Action delay of 12 steps, no compensation | 123 | 180 | 105 |
 
 - S11 is the best model on this test bench. This line and g_tr9 have the same total.
-- This line is equal to S11 on the 28 camera-image conditions, and it is the weakest of the three on the joint readings.
+- This line is equal to S11 on the 28 camera-image conditions. It is the weakest of the three on the joint readings.
 - g_tr9 is the best of the three for a large shift of the front image.
 
 ### Summary of the three models
@@ -199,7 +199,7 @@ The authors of g_tr9 published their 7,949 generated episodes (91 GiB). We exami
 
 - All 7,949 files have the correct format, the same instruction text as ours and the correct task number.
 - The expert of g_tr9 moves faster than ours, and its command is 2.3 times farther ahead of the arm than ours.
-- The 500 TA demonstrations have 187 steps (374 for task 4), a mean joint step of 0.019 to 0.024 rad and a gap of 0.061 to 0.070 rad. Our expert is close to the TA expert in all three values.
+- The 500 TA demonstrations have 187 steps (374 for task 4). Their mean joint step is 0.019 to 0.024 rad and their gap is 0.061 to 0.070 rad. Our expert is close to the TA expert in all three values.
 - For this reason we do not mix these episodes into the final recipe: the model would get two different action styles for the same scene. The authors of g_tr9 found the same effect for a mix of expert speeds. Our earlier mix with 1,500 demonstrations of another teammate gave no gain.
 - `g5` is the only part with content that our data does not have (light, floor colour, small camera changes at render time). We keep it as a candidate. The decision waits for the six runs with randomized data of another teammate.
 
