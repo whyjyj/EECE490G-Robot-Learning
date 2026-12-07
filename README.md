@@ -1,15 +1,55 @@
-# Piper pick-and-place: team repository (Team 6)
+# Piper pick-and-place, Team 6: ACT with cosine decay and robustness augmentation
 
-This repository holds the code, the data recipes and the results of our work on the course final project.
+This repository holds the code, the data recipes and the results of one of the model lines of Team 6 for the Robot Learning final project.
 The task is language-conditioned pick-and-place with a simulated Agilex Piper arm in MuJoCo (10 tasks).
 
-Status: 2026-12-07. `RESULTS.md` gives the numbers.
+Status: 2026-12-07 23:50 KST. The numbers of all runs are in [`RESULTS.md`](RESULTS.md).
 
-## Layout
+## 요약 (팀원용)
+
+- **모델**: ACT 변형 `act_plus_d256_cos_rob2`. ResNet18 두 개를 처음부터 학습, 30.03M 파라미터, 체크포인트 약 120 MB.
+- **점수**: 공식 평가 스크립트로 12개 시드(6,000회) 중 5,991회 성공 (99.85 %). 현재 후보는 학습 시드 4입니다.
+- **견고성**: 카메라 이미지 교란 6종에서 3,000회 중 2,995회 성공. 다른 팀원의 강건성 도구(23개 조건)에서는 98.3 %.
+- **약점**: 테이블 위 방해 물체(91.5 %)와 정면 카메라 5 cm 이동(84.5 %).
+- **아직 안 끝난 것**: 학습 시드 10·11 평가, 보류 시드 9001 평가(최종 체크포인트에 한 번만), 팀의 다른 최종 모델(S11)과의 교차 평가.
+- **어디를 보면 되나**: 결과는 `RESULTS.md`, 재현 방법은 아래 3장, 데이터 설명은 `data_recipes/README.md`.
+
+## 1. At a glance
+
+| Item | Value |
+|---|---|
+| Official evaluation, 12 seeds × 10 tasks × 50 episodes | **5,991 of 6,000 (99.85 %)**, training seed 4 |
+| The same recipe, 8 training seeds with all 12 evaluation seeds | 5,958 to 5,991 (99.3 % to 99.85 %) |
+| Camera-image perturbation tests A to F, 500 episodes each | 2,995 of 3,000 |
+| A teammate's robustness test bench, 23 simulator conditions | 4,522 of 4,600 (98.3 %) |
+| Parameters | 30.03M (limit 50M) |
+| Checkpoint | about 120 MB (limit 250 MB), safetensors + JSON |
+| Inference | one forward pass per 20 control steps (`replan_every` 20); time per step: measurement in work |
+| Training | 1 GPU, 27 epochs, batch 32; about 9 hours on one RTX 6000 Ada |
+| Pretrained weights, external data | none |
+| Held-out seed 9001 | not used yet |
+
+Conditions of all numbers: the unmodified `evaluate_multitask.py` and the default `ModelPolicy`, `replan_every` 20, no gripper snap.
+
+### The other model lines of the team
+
+| | This line (seed 4) | Team model S11 (branch `team06-final-s11` of the team fork) |
+|---|---|---|
+| Encoders | 2 ResNet18 from scratch | 2 ResNet18 with ImageNet weights, FiLM |
+| Parameters / checkpoint | 30.03M / about 120 MB | 32.71M / 130.9 MB |
+| Training data | 3,289 generated episodes | 7,104 and 7,163 episodes (3 training stages) |
+| Action execution | 20 of 50 predicted steps, then a new chunk | a new chunk at each step, temporal ensembling |
+| Official evaluation by its own authors | 5,991 of 6,000 on 12 seeds | 3,494 of 3,500 on 7 seeds |
+
+- The two lines used different evaluation seeds, so the two scores are not a comparison yet.
+- Cross-evaluation is in work: each model on the seeds and on the robustness tests of the other line. `RESULTS.md` will get the table.
+
+## 2. Repository layout
 
 | Path | Content |
 |---|---|
 | `RL_project/` | Course code. Only `model.py` is ours. The other files are the fixed TA files. |
+| `PROTECTED.sha256` | Hashes of the fixed files. Check: `cd RL_project && sha256sum -c ../PROTECTED.sha256`. |
 | `datagen/` | Scripts for data generation, training and evaluation. Read `datagen/README.md` first. |
 | `datagen/archive/` | Records of single experiments and old launchers. They are not necessary for new work. |
 | `data_recipes/` | The recipe lists (`views/`), `make_view.py` and the description of the generated data. |
@@ -17,38 +57,24 @@ Status: 2026-12-07. `RESULTS.md` gives the numbers.
 | `reports/` | Result reports of the runs, one folder per training server. |
 | `RESULTS.md` | The summary of the results. |
 
-## What is not here
+Not in this repository:
 
 - Checkpoints, training data and image caches. They are too large for git.
-- The generated training data is in the private Hugging Face dataset of the team, in the folder `piper_gen_team/` (3,289 episodes).
+- The generated training data is in the private Hugging Face dataset of the team: `RL-Actuators-Team6/piper-data-extra`, folder `piper_gen_team/` (3,289 episodes, 38.5 GiB).
 - Ask the owner of this repository for a checkpoint.
 
-## Names and paths
+Names and paths:
 
-- The training servers have the neutral names `serverA` to `serverE`.
-- A run name that ends in `_serverB` or `_serverC` is a run on that server.
-- The scripts in `datagen/` are copies of the scripts that we use. Their paths are placeholders that start with `/path/to/`.
-  Replace them with your own paths before you start a script.
+- The training servers have the neutral names `serverA` to `serverE`. A run name that ends in `_serverB` or `_serverC` is a run on that server.
+- The scripts in `datagen/` are copies of the scripts that we use. Their paths are placeholders that start with `/path/to/`. Replace them with your own paths before you start a script.
 - The scripts in `datagen/archive/` call other scripts by their old location in `datagen/`. Move a script back before you start it.
 
-## Our model classes in `model.py`
-
-All classes below have the same network: ACT with two ResNet18 encoders that train from scratch, full image resolution (240×320), `d_model` 256, 30.03M parameters, a checkpoint of about 120 MB.
-They differ only in training.
-
-| Class | Training |
-|---|---|
-| `act_plus_d256_cos` | Cosine decay of the learning rate (1e-4 to 5e-6, no warm-up). |
-| `act_plus_d256_cos_rob` | + image augmentation: hue ±0.1 rad, saturation ±40 %, RGB gain ±12 %, brightness and contrast ±15 %, blur, noise, random erasing, rotation ±3°, scale ±6 %. |
-| `act_plus_d256_cos_rob2` | The same augmentation with wider colour ranges: hue ±0.2 rad, saturation ±50 %, RGB gain ±20 %, brightness and contrast ±40 %. **This is the class of the final recipe.** |
-| `act_plus_d256_cos_rob15` | Colour ranges between `rob` and `rob2`. |
-| `act_plus_d256_cos_rob3`, `act_plus_d256_cos_rob3g` | `rob2` + pasted distractor shapes; `rob3g` adds a small projective warp of the front image. In training since 2026-12-07; no result yet. |
-
-`model.py` holds more classes from earlier experiments (wider network, FiLM, 15×20 token grid, DINOv2 encoder, ImageNet weights). `RESULTS.md` says which of them gave no gain.
-
-## How to train the final recipe
+## 3. How to reproduce the final recipe
 
 1. Download `piper_gen_team/` from the Hugging Face dataset. `data_recipes/README.md` gives the command and the disk space.
+
+   **Caution: the image cache of this view needs about 290 GiB on a local disk.** `train.py` writes it on its first run.
+
 2. Build the view:
 
    ```bash
@@ -65,14 +91,20 @@ They differ only in training.
    `ACT_SCHED_STEPS` is the number of optimizer steps of the full training (27 epochs of about 19,400 steps for this view).
    The cosine schedule needs this number. If it is wrong, the learning rate ends too high or too low.
    `datagen/run_train_eval4.sh` shows the full command line that we use, with the evaluations.
-4. Evaluate with the official `evaluate_multitask.py`.
-   Set `replan_every` to 20 and `grip_snap` to false in `config.json` of the checkpoint before the evaluation.
+
+4. Set `replan_every` to 20 and `grip_snap` to false in `config.json` of the checkpoint.
    `tools/make_submission.py` sets the two values when it builds the submission folder.
+
+5. Evaluate with the official script:
+
+   ```bash
+   MUJOCO_GL=egl python evaluate_multitask.py --ckpt-dir checkpoint/NAME --seed 42
+   ```
 
 **Caution: one training seed is not a result.** The same recipe gives 1,974 to 1,998 of 2,000 on the selection seeds for 10 training seeds.
 Train several seeds and compare the sum over the three seed sets of `RESULTS.md`.
 
-## How to evaluate
+### Evaluation scripts
 
 | Purpose | Script |
 |---|---|
@@ -84,3 +116,50 @@ Train several seeds and compare the sum over the three seed sets of `RESULTS.md`
 
 Do not use a generation seed for evaluation. `data_recipes/README.md` lists the generation seeds.
 Seed 9001 is the held-out seed. We use it one time only, on the final checkpoint.
+
+## 4. Model
+
+All our classes in `model.py` have the same network. They differ only in training.
+
+- **Vision:** one ResNet18 for each camera (front, wrist), trained from scratch, full resolution 240×320. Each feature map becomes 8×10 = 80 tokens.
+- **Language:** the instruction text only. The model does not get the task number.
+- **Fusion:** a transformer encoder (4 layers) and decoder (2 layers), `d_model` 256, 8 heads. The decoder gives a chunk of 50 actions.
+- **Inference:** the policy executes 20 of the 50 actions, then it predicts a new chunk.
+
+| Class | Training |
+|---|---|
+| `act_plus_d256_cos` | Cosine decay of the learning rate (1e-4 to 5e-6, no warm-up). |
+| `act_plus_d256_cos_rob` | + image augmentation: hue ±0.1 rad, saturation ±40 %, RGB gain ±12 %, brightness and contrast ±15 %, blur, noise, random erasing, rotation ±3°, scale ±6 %, shift ±8 pixels. |
+| `act_plus_d256_cos_rob2` | The same augmentation with wider colour ranges: hue ±0.2 rad, saturation ±50 %, RGB gain ±20 %, brightness and contrast ±40 %. **This is the class of the final recipe.** |
+| `act_plus_d256_cos_rob15` | Colour ranges between `rob` and `rob2`. |
+| `act_plus_d256_cos_rob3`, `act_plus_d256_cos_rob3g` | `rob2` + pasted distractor shapes; `rob3g` adds a small projective warp of the front image. In training since 2026-12-07; no result yet. |
+
+`model.py` holds more classes from earlier experiments (wider network, FiLM, 15×20 token grid, DINOv2 encoder, ImageNet weights). `RESULTS.md` says which of them gave no gain.
+
+## 5. Data
+
+A scripted IK expert of our own made all 3,289 episodes in the project simulator. The TA demonstrations are not in the training view.
+
+| Part | Episodes | Purpose |
+|---|---|---|
+| Full demonstrations | 2,100 | 200 per task; 300 for task 9. Task 4 and task 9 use changed expert rules (grasp yaw from the block pose; a turn before the stack). |
+| Near-block scenes | 570 | Scenes where the two blocks are less than 11 cm (270) or 9 cm (300) apart. The policy failed most in these scenes. |
+| Recovery segments | 619 | DAgger style: a trained policy rolls out; when it misses a grasp or stalls, the expert takes over. The file holds the expert part only. |
+
+`data_recipes/README.md` describes each batch, its generation seeds and the file numbers.
+
+## 6. What we learned
+
+1. **The training seed changes the score more than most design choices.** Compare recipes by several seeds and by 6,000 episodes, not by one run.
+2. **Cosine decay of the learning rate** gave the largest gain of one training change (1,973 to 1,990 of 2,000).
+3. **Look at each failure.** 7.0 % of the episodes failed when the blocks were 7 to 9 cm apart and the other block was at the side of the grasp; 0.3 % failed elsewhere. Data for this case removed most of these failures.
+4. **Without image augmentation the policy fails when the image changes** (0 of 500 under a colour or light change). The augmentation costs almost nothing on the sim score.
+5. **Wider colour ranges are necessary for strong changes.** `rob` falls to 421–474 of 500 at brightness ×0.5 with a hue change; `rob2` stays at 493 or more.
+6. **Action chunks without temporal ensembling work**: 20 executed steps per chunk gave the best score in our sweep, and inference runs at one twentieth of the steps.
+7. More epochs, a wider network, ImageNet weights and a DINOv2 encoder gave no gain for this data.
+
+## 7. Limits
+
+- All results are simulation results.
+- Weak conditions of the candidate on the teammate's test bench: 3 unknown objects on the table (91.5 %), front camera moved by 5 cm (84.5 %), arm servo gain ×0.7 (96.0 %).
+- The scores on the selection seeds are optimistic, because we selected with them. Sets B and C came later; seed 9001 is not used.
