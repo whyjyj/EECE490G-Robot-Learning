@@ -3,7 +3,7 @@
 This repository holds the code, the data recipes and the results of one of the model lines of Team 6 for the Robot Learning final project.
 The task is language-conditioned pick-and-place with a simulated Agilex Piper arm in MuJoCo (10 tasks).
 
-Status: 2026-12-07 23:30 KST. The numbers of all runs are in [`RESULTS.md`](RESULTS.md).
+Status: 2026-12-08 00:19 KST. The numbers of all runs are in [`RESULTS.md`](RESULTS.md).
 
 ## 요약 (팀원용)
 
@@ -11,7 +11,8 @@ Status: 2026-12-07 23:30 KST. The numbers of all runs are in [`RESULTS.md`](RESU
 - **점수**: 공식 평가 스크립트로 12개 시드(6,000회) 중 5,991회 성공 (99.85 %). 현재 후보는 학습 시드 4입니다.
 - **견고성**: 카메라 이미지 교란 6종에서 3,000회 중 2,995회 성공. 다른 팀원의 강건성 도구(23개 조건)에서는 98.3 %.
 - **약점**: 테이블 위 방해 물체(91.5 %)와 정면 카메라 5 cm 이동(84.5 %).
-- **아직 안 끝난 것**: 학습 시드 10·11 평가, 보류 시드 9001 평가(최종 체크포인트에 한 번만), 팀의 다른 최종 모델(S11)과의 교차 평가.
+- **보류 시드 9001**: 최종 체크포인트로 한 번만 평가했고 500회 모두 성공했습니다.
+- **S11과의 교차 평가**: S11의 평가 시드 7개에서 우리 3,495 / 3,500, S11 3,494. 나머지 비교는 진행 중이며 `RESULTS.md`에 표가 있습니다.
 - **어디를 보면 되나**: 결과는 `RESULTS.md`, 재현 방법은 아래 3장, 데이터 설명은 `data_recipes/README.md`.
 
 ## 1. At a glance
@@ -19,15 +20,15 @@ Status: 2026-12-07 23:30 KST. The numbers of all runs are in [`RESULTS.md`](RESU
 | Item | Value |
 |---|---|
 | Official evaluation, 12 seeds × 10 tasks × 50 episodes | **5,991 of 6,000 (99.85 %)**, training seed 4 |
-| The same recipe, 8 training seeds with all 12 evaluation seeds | 5,958 to 5,991 (99.3 % to 99.85 %) |
+| The same recipe, 10 training seeds with all 12 evaluation seeds | 5,958 to 5,991 (99.3 % to 99.85 %) |
 | Camera-image perturbation tests A to F, 500 episodes each | 2,995 of 3,000 |
 | A teammate's robustness test bench, 23 simulator conditions | 4,522 of 4,600 (98.3 %) |
 | Parameters | 30.03M (limit 50M) |
 | Checkpoint | about 120 MB (limit 250 MB), safetensors + JSON |
-| Inference | one forward pass per 20 control steps (`replan_every` 20); time per step: measurement in work |
+| Inference | one forward pass per 20 control steps (`replan_every` 20); mean 1.2 ms per control step, maximum 19 ms (RTX 3090) |
 | Training | 1 GPU, 27 epochs, batch 32; about 9 hours on one RTX 6000 Ada |
 | Pretrained weights, external data | none |
-| Held-out seed 9001 | not used yet |
+| Held-out seed 9001, one run on the final checkpoint | 500 of 500 |
 
 Conditions of all numbers: the unmodified `evaluate_multitask.py` and the default `ModelPolicy`, `replan_every` 20, no gripper snap.
 
@@ -41,8 +42,8 @@ Conditions of all numbers: the unmodified `evaluate_multitask.py` and the defaul
 | Action execution | 20 of 50 predicted steps, then a new chunk | a new chunk at each step, temporal ensembling |
 | Official evaluation by its own authors | 5,991 of 6,000 on 12 seeds | 3,494 of 3,500 on 7 seeds |
 
-- The two lines used different evaluation seeds, so the two scores are not a comparison yet.
-- Cross-evaluation is in work: each model on the seeds and on the robustness tests of the other line. `RESULTS.md` will get the table.
+- The two lines used different evaluation seeds, so the two scores in this table are not a comparison.
+- Cross-evaluation: on the 7 seeds of S11, this line has 3,495 of 3,500 and S11 has 3,494. `RESULTS.md` has the table. Some rows are in work.
 
 ## 2. Repository layout
 
@@ -65,7 +66,7 @@ Not in this repository:
 
 Names and paths:
 
-- The training servers have the neutral names `serverA` to `serverE`. A run name that ends in `_serverB` or `_serverC` is a run on that server.
+- The training servers have the neutral names `serverA` to `serverF`. A run name that ends in `_serverB`, `_serverC` or `_serverF` is a run on that server.
 - The scripts in `datagen/` are copies of the scripts that we use. Their paths are placeholders that start with `/path/to/`. Replace them with your own paths before you start a script.
 - The scripts in `datagen/archive/` call other scripts by their old location in `datagen/`. Move a script back before you start it.
 
@@ -101,7 +102,7 @@ Names and paths:
    MUJOCO_GL=egl python evaluate_multitask.py --ckpt-dir checkpoint/NAME --seed 42
    ```
 
-**Caution: one training seed is not a result.** The same recipe gives 1,974 to 1,998 of 2,000 on the selection seeds for 10 training seeds.
+**Caution: one training seed is not a result.** The same recipe gives 1,974 to 1,998 of 2,000 on the selection seeds for 12 training seeds.
 Train several seeds and compare the sum over the three seed sets of `RESULTS.md`.
 
 ### Evaluation scripts
@@ -115,7 +116,7 @@ Train several seeds and compare the sum over the three seed sets of `RESULTS.md`
 | Check of a checkpoint folder against the submission limits | `datagen/check_submission.py` |
 
 Do not use a generation seed for evaluation. `data_recipes/README.md` lists the generation seeds.
-Seed 9001 is the held-out seed. We use it one time only, on the final checkpoint.
+Seed 9001 is the held-out seed. We used it one time only, on the final checkpoint (500 of 500).
 
 ## 4. Model
 
@@ -162,4 +163,4 @@ A scripted IK expert of our own made all 3,289 episodes in the project simulator
 
 - All results are simulation results.
 - Weak conditions of the candidate on the teammate's test bench: 3 unknown objects on the table (91.5 %), front camera moved by 5 cm (84.5 %), arm servo gain ×0.7 (96.0 %).
-- The scores on the selection seeds are optimistic, because we selected with them. Sets B and C came later; seed 9001 is not used.
+- The scores on the selection seeds are optimistic, because we selected with them. Sets B and C came later. Seed 9001 was not part of the selection.
