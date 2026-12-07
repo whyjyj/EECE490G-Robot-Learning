@@ -3,7 +3,7 @@
 This repository holds the code, the data recipes and the results of one of the model lines of Team 6 for the Robot Learning final project.
 The task is language-conditioned pick-and-place with a simulated Agilex Piper arm in MuJoCo (10 tasks).
 
-Status: 2026-12-07 23:50 KST. The numbers of all runs are in [`RESULTS.md`](RESULTS.md).
+Status: 2026-12-07 23:30 KST. The numbers of all runs are in [`RESULTS.md`](RESULTS.md).
 
 ## 요약 (팀원용)
 
