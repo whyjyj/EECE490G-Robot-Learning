@@ -1,0 +1,30 @@
+--- model.py (g_tr9)
++++ model.py (fixed)
+@@ -435,6 +435,13 @@
+         self.aug_shift = aug_shift
+         self.aug_color = aug_color
+         self._pretrained_loaded = False  # python flag, not saved: only the training process loads
++
++    def load_state_dict(self, state_dict, *args, **kwargs):
++        """Fine-tuning fix: weights that come from a checkpoint already hold the trained backbones,
++        so compute_loss() must not load ImageNet weights over them."""
++        out = super().load_state_dict(state_dict, *args, **kwargs)
++        self._pretrained_loaded = True
++        return out
+ 
+     def compute_loss(self, batch):
+         if self.pretrained and not self._pretrained_loaded:
+@@ -549,6 +556,13 @@
+         q = self.query_embed.unsqueeze(0).expand(B, -1, -1)
+         dec = self.transformer_decoder(q, memory, memory_key_padding_mask=pad)
+         return self.action_head(self.out_norm(dec))
++
++    def load_state_dict(self, state_dict, *args, **kwargs):
++        """Fine-tuning fix: weights that come from a checkpoint already hold the trained backbones,
++        so compute_loss() must not load ImageNet weights over them."""
++        out = super().load_state_dict(state_dict, *args, **kwargs)
++        self._pretrained_loaded = True
++        return out
+ 
+     def compute_loss(self, batch):
+         if self.pretrained and not self._pretrained_loaded:

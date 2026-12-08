@@ -1,0 +1,36 @@
+--- model.py (S11)
++++ model.py (fixed)
+@@ -914,15 +914,28 @@
+         return st["out"].clone()
+ 
+     # ------------------------------------------------------------------ training-only hooks
++    def load_state_dict(self, state_dict, *args, **kwargs):
++        """Fine-tuning fix: weights that come from a checkpoint already hold the trained CNN trunks.
++        configure_optimizer() then loads neither ImageNet weights nor the parent checkpoint over them."""
++        out = super().load_state_dict(state_dict, *args, **kwargs)
++        self._weights_from_checkpoint = True
++        return out
++
+     def configure_optimizer(self, lr):
++        # Fine-tuning fix. Two ways to continue from a trained checkpoint:
++        #   (a) the caller builds the model, loads the checkpoint, then calls configure_optimizer();
++        #   (b) the environment variable ACT_INIT_FROM names the checkpoint folder (works with the fixed train.py).
++        from_ckpt = getattr(self, "_weights_from_checkpoint", False)
++        init_from = os.environ.get("ACT_INIT_FROM", "") or ("" if from_ckpt else self.init_from)
+         if self.pretrained:                       # ONLY here (eval re-runs __init__ offline)
+-            self.front_cnn.load_imagenet()
+-            self.wrist_cnn.load_imagenet()
++            if init_from or not from_ckpt:
++                self.front_cnn.load_imagenet()
++                self.wrist_cnn.load_imagenet()
+             self.to(memory_format=torch.channels_last)
+-        if self.init_from:                        # fine-tuning; training only (eval never calls this)
++        if init_from:                             # fine-tuning; training only (eval never calls this)
+             from safetensors.torch import load_file
+-            src = self.init_from if os.path.isabs(self.init_from) else \
+-                os.path.join(os.path.dirname(os.path.abspath(__file__)), self.init_from)
++            src = init_from if os.path.isabs(init_from) else \
++                os.path.join(os.path.dirname(os.path.abspath(__file__)), init_from)
+             dev = next(self.parameters()).device
+             self.load_state_dict(load_file(os.path.join(src, "weights.safetensors"), device=str(dev)))
+             print(f"[init_from] loaded parent weights from {src}", flush=True)
