@@ -1304,3 +1304,103 @@ class ACTPlusD256CosRob3S(ACTPlusD256CosRob3):
         if self.training:
             batch = dict(batch, state=_state_aug(batch["state"]))
         return super().compute_loss(batch)
+
+
+@register_model("act_plus_d256_cos_rob3gs")
+class ACTPlusD256CosRob3GS(ACTPlusD256CosRob3S):
+    """act_plus_d256_cos_rob3s plus the small projective warp of the front image of rob3g (_keystone_aug, max_p 0.05), in training only.
+    Reason (2026-12-10): the evaluation gets noisy conditions. rob2s is robust to joint-state errors but weak for a moved camera;
+    rob3 / rob3g are the opposite. This class has both augmentations. Same network, parameters, loss and inference."""
+
+    keystone = 0.05
+
+
+def _resnet34_backbone():
+    """ResNet34 architecture with random weights (no ImageNet), same output as _resnet18_backbone: (B, 512, H/32, W/32)."""
+    net = torchvision.models.resnet34(weights=None)
+    return nn.Sequential(net.conv1, net.bn1, net.relu, net.maxpool, net.layer1, net.layer2, net.layer3, net.layer4)
+
+
+class _ACTPlusBigCosRob2(ACTPlusD256CosRob2):
+    """Capacity test near the 50M parameter limit (2026-12-09): the submitted recipe act_plus_d256_cos_rob2 with a
+    ResNet34 in place of the ResNet18 of the front camera and / or the wrist camera, and another transformer width.
+    Loss, augmentation, cosine schedule and inference are those of act_plus_d256_cos_rob2. The subclasses set the sizes."""
+
+    sched_steps = 524000
+    front_r34 = True
+    wrist_r34 = False
+
+    def _swap_backbones(self):
+        if self.front_r34:
+            self.front_tok.backbone = _resnet34_backbone()
+        if self.wrist_r34:
+            self.wrist_tok.backbone = _resnet34_backbone()
+
+
+@register_model("act_plus_r34f_d384_cos_rob2")
+class ACTPlusR34fD384CosRob2(_ACTPlusBigCosRob2):
+    """Front camera ResNet34, wrist camera ResNet18, transformer width 384 (8 heads): about 49.4M parameters."""
+
+    def __init__(self, chunk_size=DEFAULT_CHUNK_SIZE, d_model=384, latent_dim=32,
+                 nhead=8, enc_layers=4, dec_layers=2, kl_weight=10.0, img_scale=1.0,
+                 grid_h=8, grid_w=10, aug_shift=8, film=False, imagenet=False,
+                 replan_every=10, grip_snap=True, grip_snap_gain=2.0):
+        super().__init__(chunk_size=chunk_size, d_model=d_model, latent_dim=latent_dim, nhead=nhead,
+                         enc_layers=enc_layers, dec_layers=dec_layers, kl_weight=kl_weight,
+                         img_scale=img_scale, grid_h=grid_h, grid_w=grid_w, aug_shift=aug_shift,
+                         film=film, imagenet=imagenet, replan_every=replan_every,
+                         grip_snap=grip_snap, grip_snap_gain=grip_snap_gain)
+        self._swap_backbones()
+
+
+@register_model("act_plus_r34_d240_cos_rob2")
+class ACTPlusR34D240CosRob2(_ACTPlusBigCosRob2):
+    """ResNet34 for both cameras, transformer width 240 (8 heads): about 49.3M parameters."""
+
+    wrist_r34 = True
+
+    def __init__(self, chunk_size=DEFAULT_CHUNK_SIZE, d_model=240, latent_dim=32,
+                 nhead=8, enc_layers=4, dec_layers=2, kl_weight=10.0, img_scale=1.0,
+                 grid_h=8, grid_w=10, aug_shift=8, film=False, imagenet=False,
+                 replan_every=10, grip_snap=True, grip_snap_gain=2.0):
+        super().__init__(chunk_size=chunk_size, d_model=d_model, latent_dim=latent_dim, nhead=nhead,
+                         enc_layers=enc_layers, dec_layers=dec_layers, kl_weight=kl_weight,
+                         img_scale=img_scale, grid_h=grid_h, grid_w=grid_w, aug_shift=aug_shift,
+                         film=film, imagenet=imagenet, replan_every=replan_every,
+                         grip_snap=grip_snap, grip_snap_gain=grip_snap_gain)
+        self._swap_backbones()
+
+
+@register_model("act_plus_r34f_d256_cos_rob2")
+class ACTPlusR34fD256CosRob2(_ACTPlusBigCosRob2):
+    """Front camera ResNet34, wrist camera ResNet18, transformer width 256 as submitted: about 40.1M parameters."""
+
+    def __init__(self, chunk_size=DEFAULT_CHUNK_SIZE, d_model=256, latent_dim=32,
+                 nhead=8, enc_layers=4, dec_layers=2, kl_weight=10.0, img_scale=1.0,
+                 grid_h=8, grid_w=10, aug_shift=8, film=False, imagenet=False,
+                 replan_every=10, grip_snap=True, grip_snap_gain=2.0):
+        super().__init__(chunk_size=chunk_size, d_model=d_model, latent_dim=latent_dim, nhead=nhead,
+                         enc_layers=enc_layers, dec_layers=dec_layers, kl_weight=kl_weight,
+                         img_scale=img_scale, grid_h=grid_h, grid_w=grid_w, aug_shift=aug_shift,
+                         film=film, imagenet=imagenet, replan_every=replan_every,
+                         grip_snap=grip_snap, grip_snap_gain=grip_snap_gain)
+        self._swap_backbones()
+
+
+@register_model("act_plus_r34_d248_cos_rob2")
+class ACTPlusR34D248CosRob2(_ACTPlusBigCosRob2):
+    """ResNet34 for both cameras, transformer width 248 (8 heads): the largest width with two ResNet34 encoders
+    that stays below 50M parameters (width 256 gives 50.24M)."""
+
+    wrist_r34 = True
+
+    def __init__(self, chunk_size=DEFAULT_CHUNK_SIZE, d_model=248, latent_dim=32,
+                 nhead=8, enc_layers=4, dec_layers=2, kl_weight=10.0, img_scale=1.0,
+                 grid_h=8, grid_w=10, aug_shift=8, film=False, imagenet=False,
+                 replan_every=10, grip_snap=True, grip_snap_gain=2.0):
+        super().__init__(chunk_size=chunk_size, d_model=d_model, latent_dim=latent_dim, nhead=nhead,
+                         enc_layers=enc_layers, dec_layers=dec_layers, kl_weight=kl_weight,
+                         img_scale=img_scale, grid_h=grid_h, grid_w=grid_w, aug_shift=aug_shift,
+                         film=film, imagenet=imagenet, replan_every=replan_every,
+                         grip_snap=grip_snap, grip_snap_gain=grip_snap_gain)
+        self._swap_backbones()

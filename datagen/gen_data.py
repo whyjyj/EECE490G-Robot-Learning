@@ -39,7 +39,17 @@ def worker(job):
     import mujoco
     from expert import ScriptedExpert, run_episode, env
 
-    task = env.MultiTask(env.build_model_for_task(tid), tid)
+    for key, val in a.get("env_set", {}).items():   # scene constants of env.py for this process only (layout outside the official range)
+        if not hasattr(env, key):
+            raise SystemExit(f"env has no constant {key}")
+        setattr(env, key, tuple(val) if isinstance(val, list) else val)
+    dr = None
+    if a.get("dr"):   # scene variation like the TA notice (extra objects, light, front camera): datagen/ta_noise.py
+        import ta_noise
+        task = env.MultiTask(ta_noise.build_model(env, tid, free=ta_noise.is_free(a["dr"])), tid)
+        dr = ta_noise.Randomizer(env, task.m, a["dr"])
+    else:
+        task = env.MultiTask(env.build_model_for_task(tid), tid)
     ex = ScriptedExpert(task, **a["expert_kwargs"])
     ren = mujoco.Renderer(task.m, height=env.IMG_H, width=env.IMG_W)
     rng = np.random.default_rng(seed)
@@ -50,6 +60,7 @@ def worker(job):
     with open(side, "w") as f:
         while n_ok < a["per_seed"] and k < a["max_attempts"]:
             task.reset(rng)
+            dr_rec = dr.apply(task, np.random.default_rng([seed, tid, k + k_skip, 77])) if dr is not None else None
             sdl = task.source_dest_list()
             q = task.d.qpos
             row = dict(task=tid, seed=seed, reset_idx=k, expert=a["tag"],
@@ -60,6 +71,8 @@ def worker(job):
                        yellow_xy=q[task.yellow_qadr:task.yellow_qadr + 2].tolist(),
                        basket_xy=None if task.basket_xy is None else task.basket_xy.tolist(),
                        plate_xy=None if task.plate_xy is None else task.plate_xy.tolist())
+            if dr_rec is not None:
+                row["dr"] = dr_rec
             if a.get("max_block_dist") is not None:   # scene filter: keep only scenes with the two blocks near each other
                 dist = float(np.hypot(*(q[task.cube_qadr:task.cube_qadr + 2] - q[task.yellow_qadr:task.yellow_qadr + 2])))
                 row["block_dist"] = dist
@@ -117,11 +130,15 @@ def main():
                     help="keep only scenes in which the distance between the red and the yellow block is below this (m)")
     ap.add_argument("--other-dir-min", type=float, default=None,
                     help="keep only scenes in which the other block is at this angle (degrees, 0-90) or more from the grasp x axis of the first source block")
+    ap.add_argument("--env-set", default="{}",
+                    help="JSON dict of env.py module constants to change in the workers, for example {\"BASKET_JITTER\": 0.10}")
+    ap.add_argument("--dr", default=None, help="level of datagen/ta_noise.py for a random scene variation per episode, for example ta_train")
     ap.add_argument("--procs", type=int, default=20)
     ap.add_argument("--gpus", type=int, nargs="+", default=[0])
     ap.add_argument("--tag", required=True, help="expert version label written to the sidecar")
     a = vars(ap.parse_args())
     a["expert_kwargs"] = json.loads(a["expert_kwargs"])
+    a["env_set"] = json.loads(a["env_set"])
     if a["seeds"] is None and a["seed_base"] is None:
         raise SystemExit("give --seeds (shared by all tasks), --seed-base (different per task), or both")
     seeds_of = {t: (a["seeds"] or []) + ([a["seed_base"] + 100 * t + i for i in range(a["n_seeds"])] if a["seed_base"] is not None else [])
@@ -138,7 +155,7 @@ def main():
         os.makedirs(os.path.join(a["out"], f"task{t:02d}"), exist_ok=True)
     os.makedirs(os.path.join(a["out"], "attempts"), exist_ok=True)
     os.makedirs(os.path.join(a["out"], "code"), exist_ok=True)
-    for fn in ("expert.py", "gen_data.py"):
+    for fn in ("expert.py", "gen_data.py", "ta_noise.py"):
         shutil.copy(os.path.join(HERE, fn), os.path.join(a["out"], "code", fn))
     json.dump(dict(a, started=time.strftime("%Y-%m-%d %H:%M:%S")), open(os.path.join(a["out"], "meta.json"), "w"), indent=1)
     jobs = [(t, s, i, si, a) for i, (t, si, s) in enumerate((t, si, s) for t in a["tasks"] for si, s in enumerate(seeds_of[t]))]

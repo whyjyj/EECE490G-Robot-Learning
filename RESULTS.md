@@ -1,6 +1,6 @@
 # Results
 
-Status: 2026-12-08 05:19 KST. All 12 training seeds of the final recipe are in this file. The final checkpoint is training seed 4.
+Status: 2026-12-11 11:53 KST. The final model changed on 2026-12-11: it is the stage-1 checkpoint (training seed 4) after a short fine-tuning on randomized-scene data. The next section has its results. The sections after it describe stage 1 and the earlier comparisons.
 
 ## Conditions
 
@@ -14,7 +14,118 @@ Status: 2026-12-08 05:19 KST. All 12 training seeds of the final recipe are in t
 - Perturbation tests A to F change the camera images only (`datagen/eval_perturbed.py`), seed 42, 500 episodes each:
   A colour, B light, C blur and noise, D a combined hard case, E image shift and scale, F strong colour and brightness ×0.5.
 
-## Final recipe
+## Final model: fine-tuning on randomized scenes (2026-12-11)
+
+On 2026-12-10 the TA announced an evaluation environment with added noise: extra objects on the table, brighter or darker scenes, blocks close together, and possibly other changes. The tasks, the objects and the success criteria stay the same.
+
+### What we did
+
+1. We wrote a test that changes the simulator scene in the same way (`tools/ta_like.py`, levels in `datagen/ta_noise.py`).
+2. The test showed the largest weakness of all our earlier models: 3D objects next to a block (80 to 91 % success, level `distract_touch`).
+3. The scripted expert made 2,000 demonstrations in randomized scenes (`datagen/gen_dr.sh`).
+4. We continued the training of the stage-1 checkpoint for 4 epochs on the larger view (3,289 + 600 wide-layout + 2,000 randomized-scene episodes).
+
+Final model = `ftd_s4_d2e4_lr5`:
+
+- Stage 1: class `act_plus_d256_cos_rob2`, 27 epochs from scratch, learning rate 1e-4, training seed 4 (the section "Stage 1 recipe").
+- Stage 2: class `act_plus_d256_cos_rob3g`, 4 epochs from the stage-1 weights, learning rate 5e-5 with cosine decay, training seed 4.
+- The network, the parameter count (30.03M) and the inference setting are the same as in stage 1.
+
+### The TA-like test
+
+- The loop is the official evaluation loop. After each reset, a randomizer changes the scene.
+- One level has 10 tasks × 20 episodes = 200 episodes. The seeds are 5151, 6262 and 7373.
+- We compared the models with seed 5151. Seeds 6262 and 7373 came later and confirm the order.
+
+| Level | Change |
+|---|---|
+| `clean` | none (control) |
+| `camera` | front camera moved up to 4 cm, target point up to 3 cm, field of view ±3°; wrist camera 2 mm and 1.5° |
+| `light` | all lights ×0.6 to ×1.35, main light tilted up to 30°, colour tint up to 10 % |
+| `distract` | 2 or 3 extra objects, drawn only (no collision), half of them next to a block |
+| `distract_free` | the same with free bodies that the gripper can push |
+| `distract_touch` | 2 or 3 free extra objects, all next to a block |
+| `distract_new` | as `distract_touch`, with 4 body shapes that are in no training batch and a second colour list |
+| `ta` | 0 to 3 free objects + light + camera in one episode |
+| `ta_new` | as `ta`, 1 to 3 objects with the held-out shapes and the second colour list |
+| `ta_hard` | 2 to 4 objects, light ×0.45 to ×1.5, tilt 45°, tint 25 %, camera 7 cm, floor shade |
+
+Successes of 600 (3 seeds × 200):
+
+| Level | Stage-1 model (seed 4) | **Final model** |
+|---|---|---|
+| `clean` | 598 | 600 |
+| `camera` | 591 | 598 |
+| `light` | 562 | 594 |
+| `distract` | 523 | 588 |
+| `distract_free` | 506 | 593 |
+| `distract_touch` | 491 | 592 |
+| `distract_new` | 527 | 595 |
+| `ta` | 444 | **593** |
+| `ta_new` | 458 | 596 |
+| `ta_hard` | 329 | 583 |
+
+- The gain holds for the held-out shapes (`distract_new`, `ta_new`). The model did not only learn the six training shapes.
+- The colours of these two levels are not strictly held out, because batch `v7_dr` gives most extra objects a random colour.
+- Team model S11 on seed 5151 (of 200): `clean` 200, `camera` 153, `light` 154, `distract` 144, `distract_free` 139, `distract_touch` 136, `distract_new` 167, `ta` 100, `ta_new` 89, `ta_hard` 44.
+
+### All tests of the candidates
+
+| Model | Stages | Official, 20 seeds (of 10,000) | 23-condition test bench (of 4,600) | Tests A to F (of 3,000) | `ta`, 3 seeds (of 600) | `ta_hard`, 3 seeds (of 600) |
+|---|---|---|---|---|---|---|
+| Stage-1 model (seed 4) | 1 | 9,980 | 4,517 | 2,995 | 444 | 329 |
+| + 600 wide-layout episodes, 4 epochs (`ftw_r3g_e4`) | 2 | 9,986 | 4,563 | 2,993 | 492 | 379 |
+| + 2,600 episodes, 4 epochs, lr 2e-5 (`ftd_s4_d2e4`) | 2 | 9,986 | 4,586 | 2,995 | 586 | 574 |
+| **+ 2,600 episodes, 4 epochs, lr 5e-5 (`ftd_s4_d2e4_lr5`, final)** | 2 | **9,989** | 4,581 | **2,998** | 593 | 583 |
+| `ftw_r3g_e4` + 2,000 randomized episodes, 4 epochs, lr 5e-5 | 3 | 9,987 | 4,587 | 2,996 | 597 | 582 |
+| Another base (`rob3`, training seed 3) + 2,600 episodes, lr 2e-5 | 2 | 9,986 | not run | not run | 588 | 574 |
+| As `ftd_s4_d2e4`, with joint-state augmentation | 2 | 9,950 | 4,578 | 2,996 | 590 | 566 |
+
+- The 20 seeds are the selection set, set B, set C and set D (seeds 1, 7, 20, 123, 1234, 2025, 2026, 12345).
+- The two-stage model with learning rate 5e-5 and the three-stage model are equal inside the noise of the tests. We took the model with two stages.
+- The same recipe with another training seed in stage 2 (seed 5, lr 2e-5): selection set 1,997, `ta` 196 of 200, `ta_hard` 187. The gain is not from one seed.
+- Six epochs in place of four (lr 3e-5): selection set 1,997, `ta` 195, `ta_hard` 188. No gain.
+- One training from scratch on the stage-2 view (15 epochs, class `rob3g`): selection set 1,980 of 2,000. The two stages are better.
+
+Scene-layout test (`tools/scene_ood.py`, seed 4242, 10 conditions × 200 episodes): the basket and the blocks are outside the official reset range, the blocks are smaller or larger, or a block moves a little after the reset.
+
+- The stage-1 model has 1,932 of 2,000. Its lowest condition is the basket position with 10 cm jitter (161 of 200).
+- The models with the wide-layout episodes have 1,980 or more. The final model has 1,983, and its lowest condition has 196 of 200.
+
+### Other noise types (test bench of S11, 200 episodes per condition)
+
+| Condition | Stage-1 model | **Final model** | With joint-state augmentation |
+|---|---|---|---|
+| Joint offset ±0.02 rad | 81 | 60 | 194 |
+| Joint noise 0.03 | 152 | 129 | 195 |
+| Action noise 0.03 | not run | 167 | 177 |
+| Action delay 12 steps | not run | 103 | 122 |
+| Front image shifted by 24 pixels | 92 | 192 | 160 |
+| Front image rotated by 10° | 165 | 185 | 153 |
+
+- The final model is weak when the joint readings have an offset. The stage-1 model has the same weakness.
+- Joint-state augmentation removes this weakness. But the official score falls to 9,950 of 10,000, and objects next to a block are a little weaker (183 of 200 against 194). We did not take it.
+
+### Fine-tuning rehearsal for the real-robot stage
+
+- Domain R2 and R3: a large camera change and a fixed offset on each joint reading, in the simulator.
+- The fixed `train.py` continues from the submission checkpoint (`ACT_INIT_FROM`) with 10 demonstrations per task, 20 epochs, learning rate 1e-5.
+
+| Model | R2 without fine-tuning | R2 after fine-tuning (of 200) | Official scene after the fine-tuning (of 100) |
+|---|---|---|---|
+| Stage-1 model (seed 4) | 3 of 100 | 175 to 180 (4 runs) | 70 to 81 |
+| Final model | 63 of 200 | 161, 167 | 52, 53 |
+| `ftd_s4_d2e4` (same recipe, lr 2e-5) | 70 of 200 | 152, 177, 178 | 48 to 52 |
+
+- Without fine-tuning the final model is much better in the changed domain.
+- After the short fine-tuning it is about 10 points lower than the stage-1 model, and the runs differ more.
+
+### Submission folder
+
+- `submission/model.py`: the course file with our classes below the marker line. The part above the marker is byte-identical to the course file.
+- Checks of the folder: outputs equal to the full `model.py` (difference 0), `datagen/check_submission.py` passes (120.2 MB), official evaluation with seed 42 in an empty folder: 500 of 500.
+
+## Stage 1 recipe (the final model until 2026-12-10)
 
 - Model class: `act_plus_d256_cos_rob2` (30.03M parameters, about 120 MB).
 - Data: view `near_rec5_rec6all_n9d` (3,289 generated episodes; the TA demonstrations are not in it).
@@ -35,7 +146,7 @@ Status: 2026-12-08 05:19 KST. All 12 training seeds of the final recipe are in t
 | 7 | 1,985 | not run | not run | – | – |
 | 3 | 1,974 | not run | not run | – | – |
 
-- Seed 4 is the final checkpoint: 99.85 % on 6,000 episodes.
+- Seed 4 is the stage-1 checkpoint of the final model: 99.85 % on 6,000 episodes.
 - Held-out seed 9001, one run with the submission folder in an empty offline directory: 500 of 500 (all tasks 50 of 50).
 - The mean of the selection set over the 12 seeds is 1,991.3 (99.6 %). The spread between seeds is larger than the spread between the recipes below.
 - We run sets B and C only for seeds with 1,990 or more on the selection set.
@@ -242,10 +353,7 @@ The numbers are 3-set sums of single training seeds, 27 epochs.
 
 ## In work
 
-- The rows of the cross-evaluation table that say "in work".
-- `rob3` and `rob3g`: 4 training seeds each. They add pasted distractor shapes, and `rob3g` adds a projective warp of the front image.
-  The goal is a higher rate on the two weak conditions of the test bench with no loss on the three seed sets.
-- Six runs on `serverF` with 500 domain-randomized episodes of a teammate in the view: `rob2` and `rob3`, 3 training seeds each.
+- Checks of the final model with seeds and conditions that we did not use for the selection.
 - The 2-page report for the submission folder.
 
 `data_recipes/README.md` describes the views and the source batches.

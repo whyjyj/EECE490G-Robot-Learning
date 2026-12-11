@@ -1,44 +1,45 @@
-# Piper pick-and-place, Team 6: ACT with cosine decay and robustness augmentation
+# Piper pick-and-place, Team 6: ACT with cosine decay, robustness augmentation and randomized-scene data
 
 This repository holds the code, the data recipes and the results of one of the model lines of Team 6 for the Robot Learning final project.
 The task is language-conditioned pick-and-place with a simulated Agilex Piper arm in MuJoCo (10 tasks).
 
-Status: 2026-12-08 02:34 KST. The numbers of all runs are in [`RESULTS.md`](RESULTS.md).
+Status: 2026-12-11 11:53 KST. The numbers of all runs are in [`RESULTS.md`](RESULTS.md).
 
 ## 요약 (팀원용)
 
-- **모델**: ACT 변형 `act_plus_d256_cos_rob2`. ResNet18 두 개를 처음부터 학습, 30.03M 파라미터, 체크포인트 약 120 MB.
-- **점수**: 공식 평가 스크립트로 12개 시드(6,000회) 중 5,991회 성공 (99.85 %). 현재 후보는 학습 시드 4입니다.
-- **견고성**: 카메라 이미지 교란 6종에서 3,000회 중 2,995회 성공. 다른 팀원의 강건성 도구(23개 조건)에서는 98.3 %.
-- **약점**: 테이블 위 방해 물체(91.5 %)와 정면 카메라 5 cm 이동(84.5 %).
-- **보류 시드 9001**: 최종 체크포인트로 한 번만 평가했고 500회 모두 성공했습니다.
-- **S11과의 교차 평가**: 공식 평가에서는 동률입니다 (S11의 시드 7개에서 우리 3,495 / 3,500, S11 3,494). S11의 59개 조건 강건성 도구에서는 우리 90.6 %, S11 97.5 %입니다.
-- **새로 확인한 약점**: 관절 값에 ±0.02 rad 오차를 넣으면 우리 모델은 200회 중 82회만 성공합니다 (S11 200회). 같은 증강을 넣은 변형 `rob2s`를 학습 중입니다.
-- **g_tr9와의 교차 평가**: g_tr9의 평가 시드 4개에서 우리 1,996 / 2,000 (g_tr9 1,967), g_tr9의 이미지 교란 검사에서 우리 1,796 / 1,800 (g_tr9 1,752), 우리 시드 12개에서 우리 5,991 / 6,000 (g_tr9 5,882).
-- **팀원 강건성 도구(23개 조건)**: 우리 98.3 %, S11 94.0 %. S11은 옆 조명(62.5 %)과 카메라 화각 변경(39.0 %)에 약합니다.
-- **fine-tuning 수정 패치 (g_tr9, S11)**: 두 모델은 제출 체크포인트에서 이어서 학습하면 ImageNet 가중치가 다시 올라갑니다. 추론에는 영향이 없습니다. 패치와 설명은 `finetune_fix/README.md`에 있습니다.
-- **어디를 보면 되나**: 결과는 `RESULTS.md`, 재현 방법은 아래 3장, 데이터 설명은 `data_recipes/README.md`.
+**2026-12-11 변경: 최종 모델을 바꿨습니다.** 조교 공지(평가 환경에 노이즈 추가: 테이블 위 추가 물체, 조명 변화 등)에 맞춘 것입니다.
+
+- **최종 모델**: 이전 최종(학습 시드 4, `act_plus_d256_cos_rob2`)의 가중치에서 시작해, 장면을 무작위로 바꾼 시연 2,000개와 넓은 배치 시연 600개를 더한 데이터로 4 에폭 더 학습한 모델입니다 (클래스 `act_plus_d256_cos_rob3g`, 학습률 5e-5). 네트워크와 추론은 그대로입니다. 30.03M 파라미터, 체크포인트 약 120 MB.
+- **공식 점수**: 공식 평가 스크립트로 20개 시드(10,000회) 중 9,989회 성공 (99.89 %). 이전 최종은 같은 20개 시드에서 9,980회.
+- **공지 환경을 흉내 낸 시험** (`tools/ta_like.py`; 추가 물체, 조명, 카메라 변화를 한 에피소드에 섞음, 시드 3개 × 200회): 600회 중 593회 성공. 이전 최종은 444회, S11은 시드 1개에서 200회 중 100회.
+- **가장 큰 약점이던 "블록 바로 옆 추가 물체"**: 600회 중 592회 (이전 최종 491회). 학습에 쓰지 않은 모양의 물체에서도 595회.
+- **팀원 강건성 도구(23개 조건)**: 4,600회 중 4,581회 (99.6 %). 이전 최종 4,517회.
+- **남은 약점**: 관절 값 오차(±0.02 rad에서 200회 중 60회)와 긴 지연. 이전 최종과 같은 약점입니다. 관절 노이즈 증강을 같이 쓰면 이 약점은 없어지지만 공식 점수가 0.4 %p 낮아져서 쓰지 않았습니다.
+- **실물 단계 리허설** (가상 실물 환경에서 시연 10개로 미세조정): 미세조정 없이 63 / 200 (이전 최종 3 %), 미세조정 뒤 161~167 / 200 (이전 최종 175~180).
+- **S11, g_tr9와의 교차 평가**: 이전 최종 기준의 표가 `RESULTS.md`에 있습니다.
+- **fine-tuning 수정 패치 (g_tr9, S11)**: `finetune_fix/README.md`.
+- **어디를 보면 되나**: 결과는 `RESULTS.md` 맨 위 장, 재현 방법은 아래 3장, 제출용 `model.py`는 `submission/model.py`.
 
 ## 1. At a glance
 
 | Item | Value |
 |---|---|
-| Official evaluation, 12 seeds × 10 tasks × 50 episodes | **5,991 of 6,000 (99.85 %)**, training seed 4 |
-| The same recipe, 10 training seeds with all 12 evaluation seeds | 5,958 to 5,991 (99.3 % to 99.85 %) |
-| Camera-image perturbation tests A to F, 500 episodes each | 2,995 of 3,000 |
-| A teammate's robustness test bench, 23 simulator conditions | 4,522 of 4,600 (98.3 %) |
+| Official evaluation, 20 seeds × 10 tasks × 50 episodes | **9,989 of 10,000 (99.89 %)** |
+| TA-like test, mixed level (extra objects + light + camera), 3 seeds × 200 episodes | **593 of 600** (the model before the change: 444) |
+| TA-like test, extra objects next to a block, 3 seeds × 200 episodes | 592 of 600 (before: 491) |
+| Camera-image perturbation tests A to F, 500 episodes each | 2,998 of 3,000 |
+| A teammate's robustness test bench, 23 simulator conditions | 4,581 of 4,600 (99.6 %) |
 | Parameters | 30.03M (limit 50M) |
 | Checkpoint | about 120 MB (limit 250 MB), safetensors + JSON |
 | Inference | one forward pass per 20 control steps (`replan_every` 20); mean 1.2 ms per control step, maximum 19 ms (RTX 3090) |
-| Training | 1 GPU, 27 epochs, batch 32; about 9 hours on one RTX 6000 Ada |
+| Training | stage 1: 27 epochs from scratch; stage 2: 4 epochs from the stage-1 weights; 1 GPU, batch 32; about 24 GPU hours in total |
 | Pretrained weights, external data | none |
-| Held-out seed 9001, one run on the final checkpoint | 500 of 500 |
 
 Conditions of all numbers: the unmodified `evaluate_multitask.py` and the default `ModelPolicy`, `replan_every` 20, no gripper snap.
 
 ### The other model lines of the team
 
-| | This line (seed 4) | Team model S11 (branch `team06-final-s11` of the team fork) |
+| | This line, stage 1 (seed 4) | Team model S11 (branch `team06-final-s11` of the team fork) |
 |---|---|---|
 | Encoders | 2 ResNet18 from scratch | 2 ResNet18 with ImageNet weights, FiLM |
 | Parameters / checkpoint | 30.03M / about 120 MB | 32.71M / 130.9 MB |
@@ -59,14 +60,16 @@ Conditions of all numbers: the unmodified `evaluate_multitask.py` and the defaul
 | `datagen/` | Scripts for data generation, training and evaluation. Read `datagen/README.md` first. |
 | `datagen/archive/` | Records of single experiments and old launchers. They are not necessary for new work. |
 | `data_recipes/` | The recipe lists (`views/`), `make_view.py` and the description of the generated data. |
-| `tools/` | `make_submission.py`: builds the submission folder from one checkpoint. |
+| `tools/` | `make_submission.py`: builds the submission folder from one checkpoint. `ta_like.py`: the TA-like test. `scene_ood.py`: the scene-layout test. `slim/make_v5.py`: builds the short `model.py` of the submission from the full `model.py`. |
+| `submission/` | `model.py` and `manifest.json` of the submission folder (no checkpoint). |
 | `reports/` | Result reports of the runs, one folder per training server. |
 | `RESULTS.md` | The summary of the results. |
 
 Not in this repository:
 
 - Checkpoints, training data and image caches. They are too large for git.
-- The generated training data is in the private Hugging Face dataset of the team: `RL-Actuators-Team6/piper-data-extra`, folder `piper_gen_team/` (3,289 episodes, 38.5 GiB).
+- The generated training data of stage 1 is in the private Hugging Face dataset of the team: `RL-Actuators-Team6/piper-data-extra`, folder `piper_gen_team/` (3,289 episodes, 38.5 GiB).
+- The 2,600 episodes of stage 2 are not in the dataset. `datagen/gen_dr.sh` makes 2,000 randomized-scene episodes with the same levels and seeds.
 - Ask the owner of this repository for a checkpoint.
 
 Names and paths:
@@ -75,7 +78,9 @@ Names and paths:
 - The scripts in `datagen/` are copies of the scripts that we use. Their paths are placeholders that start with `/path/to/`. Replace them with your own paths before you start a script.
 - The scripts in `datagen/archive/` call other scripts by their old location in `datagen/`. Move a script back before you start it.
 
-## 3. How to reproduce the final recipe
+## 3. How to reproduce the final model
+
+The final model has two training stages. Steps 1 to 5 are stage 1. Step 6 is stage 2.
 
 1. Download `piper_gen_team/` from the Hugging Face dataset. `data_recipes/README.md` gives the command and the disk space.
 
@@ -107,6 +112,22 @@ Names and paths:
    MUJOCO_GL=egl python evaluate_multitask.py --ckpt-dir checkpoint/NAME --seed 42
    ```
 
+6. Stage 2: continue from the stage-1 checkpoint on the larger view.
+
+   - Make the 600 wide-layout episodes (batch `v5_wide`: `gen_data.py` with `--env-set '{"BASKET_JITTER": 0.10, "OPEN_Y_RANGE": [-0.31, 0.31]}'`, seeds 7201 to 7206, 10 episodes per seed and task).
+   - Make the 2,000 randomized-scene episodes: `cd datagen && bash gen_dr.sh OUT_ROOT`.
+   - Add the episode files of the 18 batch folders to a copy of the stage-1 view (`OUT_DIR2`).
+   - Use `submission/model.py` as `model.py`. It reads the environment variable `ACT_INIT_FROM` and loads the stage-1 weights before the training starts. The fixed `train.py` has no option for this.
+
+   ```bash
+   ACT_INIT_FROM=checkpoint/STAGE1 ACT_SCHED_STEPS=137732 python train.py --model act_plus_d256_cos_rob3g \
+       --data OUT_DIR2 --out checkpoint/NAME --epochs 4 --lr 5e-5 --seed 4
+   ```
+
+   `ACT_SCHED_STEPS` is 4 epochs of 34,433 steps for this view. Then do steps 4 and 5 again for the new checkpoint.
+
+**Caution: the image cache of the stage-2 view needs about 525 GiB.**
+
 **Caution: one training seed is not a result.** The same recipe gives 1,974 to 1,998 of 2,000 on the selection seeds for 12 training seeds.
 Train several seeds and compare the sum over the three seed sets of `RESULTS.md`.
 
@@ -117,11 +138,13 @@ Train several seeds and compare the sum over the three seed sets of `RESULTS.md`
 | Official score without the gripper snap, four seeds, replan 10 and 20, failure classes | `datagen/eval_sel.sh` |
 | Official script at one replan value | `datagen/eval_replan_official.sh` |
 | Camera-image perturbation tests A to F | `datagen/eval_perturbed.py`, `datagen/eval_perturbed_run.sh` |
+| TA-like test: extra objects, light, camera pose in the simulator (levels in `datagen/ta_noise.py`) | `tools/ta_like.py` |
+| Scene-layout test: basket and block positions outside the training range, block size | `tools/scene_ood.py` |
 | Failure classes of a policy | `datagen/diagnose_policy.py` |
 | Check of a checkpoint folder against the submission limits | `datagen/check_submission.py` |
 
 Do not use a generation seed for evaluation. `data_recipes/README.md` lists the generation seeds.
-Seed 9001 is the held-out seed. We used it one time only, on the final checkpoint (500 of 500).
+Seed 9001 is the held-out seed. We used it one time only, on the stage-1 checkpoint (500 of 500). Do not use it again.
 
 ## 4. Model
 
@@ -136,22 +159,24 @@ All our classes in `model.py` have the same network. They differ only in trainin
 |---|---|
 | `act_plus_d256_cos` | Cosine decay of the learning rate (1e-4 to 5e-6, no warm-up). |
 | `act_plus_d256_cos_rob` | + image augmentation: hue ±0.1 rad, saturation ±40 %, RGB gain ±12 %, brightness and contrast ±15 %, blur, noise, random erasing, rotation ±3°, scale ±6 %, shift ±8 pixels. |
-| `act_plus_d256_cos_rob2` | The same augmentation with wider colour ranges: hue ±0.2 rad, saturation ±50 %, RGB gain ±20 %, brightness and contrast ±40 %. **This is the class of the final recipe.** |
+| `act_plus_d256_cos_rob2` | The same augmentation with wider colour ranges: hue ±0.2 rad, saturation ±50 %, RGB gain ±20 %, brightness and contrast ±40 %. **This is the class of stage 1.** |
 | `act_plus_d256_cos_rob15` | Colour ranges between `rob` and `rob2`. |
-| `act_plus_d256_cos_rob3`, `act_plus_d256_cos_rob3g` | `rob2` + pasted distractor shapes; `rob3g` adds a small projective warp of the front image. In training since 2026-12-07; no result yet. |
-| `act_plus_d256_cos_rob2s`, `act_plus_d256_cos_rob3s` | `rob2` or `rob3` + joint-state augmentation: an offset of ±0.03 rad on each joint reading and small noise. In training since 2026-12-08; no result yet. |
+| `act_plus_d256_cos_rob3`, `act_plus_d256_cos_rob3g` | `rob2` + pasted distractor shapes; `rob3g` adds a small projective warp of the front image. **`rob3g` is the class of stage 2.** |
+| `act_plus_d256_cos_rob2s`, `act_plus_d256_cos_rob3s` | `rob2` or `rob3` + joint-state augmentation: an offset of ±0.03 rad on each joint reading and small noise. It removes the joint-offset weakness, but the official score is lower (`RESULTS.md`). Not used. |
 
 `model.py` holds more classes from earlier experiments (wider network, FiLM, 15×20 token grid, DINOv2 encoder, ImageNet weights). `RESULTS.md` says which of them gave no gain.
 
 ## 5. Data
 
-A scripted IK expert of our own made all 3,289 episodes in the project simulator. The TA demonstrations are not in the training view.
+A scripted IK expert of our own made all 5,889 episodes in the project simulator. The TA demonstrations are not in the training views. Stage 1 uses the first three rows (3,289 episodes). Stage 2 uses all rows.
 
 | Part | Episodes | Purpose |
 |---|---|---|
 | Full demonstrations | 2,100 | 200 per task; 300 for task 9. Task 4 and task 9 use changed expert rules (grasp yaw from the block pose; a turn before the stack). |
 | Near-block scenes | 570 | Scenes where the two blocks are less than 11 cm (270) or 9 cm (300) apart. The policy failed most in these scenes. |
 | Recovery segments | 619 | DAgger style: a trained policy rolls out; when it misses a grasp or stalls, the expert takes over. The file holds the expert part only. |
+| Wide-layout demonstrations (`v5_wide`) | 600 | The basket position and the block positions have a wider range than the official reset. The stage-1 policy failed when the basket was not at its usual position. |
+| Randomized-scene demonstrations (`v6_dr`, `v7_dr`) | 2,000 | Each episode has a random scene: 0 to 4 extra objects (some next to a block), light level, direction and colour, camera pose, floor shade. Half of the episodes use the wide layout. Made after the TA notice of 2026-12-10. |
 
 `data_recipes/README.md` describes each batch, its generation seeds and the file numbers.
 
@@ -164,10 +189,15 @@ A scripted IK expert of our own made all 3,289 episodes in the project simulator
 5. **Wider colour ranges are necessary for strong changes.** `rob` falls to 421–474 of 500 at brightness ×0.5 with a hue change; `rob2` stays at 493 or more.
 6. **Action chunks without temporal ensembling work**: 20 executed steps per chunk gave the best score in our sweep, and inference runs at one twentieth of the steps.
 7. More epochs, a wider network, ImageNet weights and a DINOv2 encoder gave no gain for this data.
+8. **Image augmentation does not replace scene variation in the data.** Pasted 2D shapes helped little against 3D objects next to a block (83.5 % and 91 %, against 81 % without them). Demonstrations in randomized scenes helped much (97 to 99.5 % for the final model), also for object shapes that are not in the training data.
+9. **A short fine-tuning is sufficient.** Four epochs from the stage-1 weights give the gain, with no loss on the official score. Six epochs or a third stage give no more.
+10. **Test with seeds that did not select the model.** We compared the models on one seed of the TA-like test and then confirmed the order on two new seeds.
 
 ## 7. Limits
 
 - All results are simulation results.
-- Weak conditions of the candidate on the teammate's test bench: 3 unknown objects on the table (91.5 %), front camera moved by 5 cm (84.5 %), arm servo gain ×0.7 (96.0 %).
-- The candidate fails when the joint readings have an offset: 82 of 200 at ±0.02 rad on the test bench of S11.
-- The scores on the selection seeds are optimistic, because we selected with them. Sets B and C came later. Seed 9001 was not part of the selection.
+- The TA-like test is our own guess of the announced evaluation environment. The real environment can have other changes.
+- The final model fails when the joint readings have an offset: 60 of 200 at ±0.02 rad on the test bench of S11. Long action delays are weak too (103 of 200 at 12 steps).
+- Lowest condition on the teammate's 23-condition test bench: arm servo gain ×0.7 (96.5 %). All other conditions are at 99.5 % or more.
+- After a short fine-tuning in a changed domain (10 demonstrations per task), the final model has 161 and 167 of 200 in two runs. The stage-1 model has 175 to 180. Without fine-tuning the final model is better (63 of 200 against 3 of 100).
+- We selected the model with the 20 official seeds and with the TA-like test. These scores are optimistic.

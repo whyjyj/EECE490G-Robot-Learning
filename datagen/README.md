@@ -15,7 +15,9 @@ The results are in `../RESULTS.md`. This file describes the tools.
 |---|---|
 | `expert.py` | `ScriptedExpert`, `IKSolver`, `run_episode`. Options: `yaw_rule`, `stack_turn`. |
 | `recovery.py` | `RecoveryExpert`: the expert takes over from an arbitrary simulator state. Option: `move_open`. |
-| `gen_data.py` | Data generation in the released npz format, with a sidecar file. `--max-block-dist` keeps near scenes only. |
+| `gen_data.py` | Data generation in the released npz format, with a sidecar file. `--max-block-dist` keeps near scenes only. `--env-set` changes layout constants of `env.py` (wide layout). `--dr LEVEL` gives each episode a random scene variation of `ta_noise.py`. |
+| `ta_noise.py` | Scene variations like the TA notice of 2026-12-10: extra objects, light, camera pose, floor shade. It holds the training levels (`ta_train`, `ta_train2`) and the test levels of `tools/ta_like.py`. The 4 body shapes of the test levels `distract_new` and `ta_new` are in no training level. |
+| `gen_dr.sh` | The commands of the randomized-scene batches `v6_dr` and `v7_dr` (2,000 episodes). |
 | `gen_recovery.py` | Recovery data: a policy rolls out, the expert takes over, and the file holds the expert part only. |
 | `gen_rec_v4.sh`, `gen_rec_v5.sh`, `gen_rec_v6.sh` | The commands of recovery batches 4, 5, and 6. |
 | `trim_recovery.py` | Trimmed copy of a recovery batch (batches 1 to 4 only). |
@@ -249,6 +251,9 @@ Generation seeds:
 | 7041-7046 | `v3_t4_b` |
 | 7051-7056 | `v3_near`, `v3_near_t4` |
 | 7061-7066 | `v3_near9dir`, `v3_near9dir_t4` |
+| 7201-7206 | `v5_wide` (wide layout, 600 episodes) |
+| 7301-7308 | `v6_dr` (randomized scenes, level `ta_train`, 800 episodes) |
+| 7401-7412 | `v7_dr` (randomized scenes, level `ta_train2`, 1,200 episodes) |
 
 For one seed, tasks 0-4 have the same scene sequence. Tasks 5 and 6 share a sequence. Tasks 7 and 8 share a sequence.
 

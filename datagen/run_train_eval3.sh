@@ -11,6 +11,8 @@ cd $ROOT/RL_project || exit 1
 echo "start $(date '+%F %T') model=$MODEL gpu=$GPU data=$DATA episodes_per_task=$EPT epochs=$EPOCHS train_seed=$TSEED out=$OUT" > $LOGS/train_$RUN.log
 CUDA_VISIBLE_DEVICES=$GPU PYTHONUNBUFFERED=1 ../.venv/bin/python train.py --model "$MODEL" --data "$DATA" \
     --episodes-per-task "$EPT" --epochs "$EPOCHS" --seed "$TSEED" --out "$OUT" >> $LOGS/train_$RUN.log 2> $LOGS/train_$RUN.err
+# Since 15:49 on 12-08: GPUs 5 and 7 belong to another project. Evaluations of a run trained there use GPU 3 (from 5) or GPU 1 (from 7).
+case $GPU in 5) GPU=3;; 7) GPU=1;; esac
 echo "end $(date '+%F %T')" >> $LOGS/train_$RUN.log
 for S in $SEEDS; do
     if grep -q '^best val' $LOGS/train_$RUN.log; then
