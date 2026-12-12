@@ -3,7 +3,7 @@
 This repository holds the code, the data recipes and the results of one of the model lines of Team 6 for the Robot Learning final project.
 The task is language-conditioned pick-and-place with a simulated Agilex Piper arm in MuJoCo (10 tasks).
 
-Status: 2026-12-11 11:53 KST. The numbers of all runs are in [`RESULTS.md`](RESULTS.md).
+Status: 2026-12-12 12:47 KST. The numbers of all runs are in [`RESULTS.md`](RESULTS.md).
 
 ## 요약 (팀원용)
 
@@ -18,6 +18,7 @@ Status: 2026-12-11 11:53 KST. The numbers of all runs are in [`RESULTS.md`](RESU
 - **실물 단계 리허설** (가상 실물 환경에서 시연 10개로 미세조정): 미세조정 없이 63 / 200 (이전 최종 3 %), 미세조정 뒤 161~167 / 200 (이전 최종 175~180).
 - **S11, g_tr9와의 교차 평가**: 이전 최종 기준의 표가 `RESULTS.md`에 있습니다.
 - **fine-tuning 수정 패치 (g_tr9, S11)**: `finetune_fix/README.md`.
+- **체크포인트**: 최종 모델의 제출 폴더를 팀 비공개 Hugging Face 데이터셋에 올렸습니다: [`piper_gen_team/checkpoints/ftd_s4_d2e4_lr5/`](https://huggingface.co/datasets/RL-Actuators-Team6/piper-data-extra/tree/main/piper_gen_team/checkpoints/ftd_s4_d2e4_lr5) (팀 조직 계정으로 로그인 필요).
 - **어디를 보면 되나**: 결과는 `RESULTS.md` 맨 위 장, 재현 방법은 아래 3장, 제출용 `model.py`는 `submission/model.py`.
 
 ## 1. At a glance
@@ -70,7 +71,7 @@ Not in this repository:
 - Checkpoints, training data and image caches. They are too large for git.
 - The generated training data of stage 1 is in the private Hugging Face dataset of the team: `RL-Actuators-Team6/piper-data-extra`, folder `piper_gen_team/` (3,289 episodes, 38.5 GiB).
 - The 2,600 episodes of stage 2 are not in the dataset. `datagen/gen_dr.sh` makes 2,000 randomized-scene episodes with the same levels and seeds.
-- Ask the owner of this repository for a checkpoint.
+- **The checkpoint of the final model** (the submission folder: `model.py`, `checkpoint/`, `manifest.json`) is in the same private dataset: [`piper_gen_team/checkpoints/ftd_s4_d2e4_lr5/`](https://huggingface.co/datasets/RL-Actuators-Team6/piper-data-extra/tree/main/piper_gen_team/checkpoints/ftd_s4_d2e4_lr5). The README of that folder gives the download and evaluation commands. The dataset is private: log in with an account of the team organisation.
 
 Names and paths:
 
