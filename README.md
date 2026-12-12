@@ -3,7 +3,19 @@
 This repository holds the code, the data recipes and the results of one of the model lines of Team 6 for the Robot Learning final project.
 The task is language-conditioned pick-and-place with a simulated Agilex Piper arm in MuJoCo (10 tasks).
 
-Status: 2026-12-12 12:47 KST. The numbers of all runs are in [`RESULTS.md`](RESULTS.md).
+Status: 2026-12-12 21:32 KST. The numbers of all runs are in [`RESULTS.md`](RESULTS.md).
+
+## Checkpoint of the final model
+
+**Download: [`piper_gen_team/checkpoints/ftd_s4_d2e4_lr5/`](https://huggingface.co/datasets/RL-Actuators-Team6/piper-data-extra/tree/main/piper_gen_team/checkpoints/ftd_s4_d2e4_lr5)** (Hugging Face, private team dataset; log in with an account of the team organisation).
+
+The folder is the full submission folder: `model.py`, `checkpoint/` (weights, config, normalization, vocabulary), `manifest.json` and `requirements-extra.txt`.
+
+```bash
+hf download RL-Actuators-Team6/piper-data-extra --repo-type dataset \
+  --include "piper_gen_team/checkpoints/ftd_s4_d2e4_lr5/*" --local-dir dl
+mv dl/piper_gen_team/checkpoints/ftd_s4_d2e4_lr5 team06
+```
 
 ## 요약 (팀원용)
 
